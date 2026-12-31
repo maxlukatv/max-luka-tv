@@ -357,16 +357,20 @@ a {
   gap: 8px;
   min-width: 100%;
   padding: 6px 14px 4px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .rail-loco {
   flex: 0 0 auto;
+  position: relative;
   background: transparent;
   border: 0;
   padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
+  transition: transform 0.3s ease;
 }
 
 .rail-loco img {
@@ -375,6 +379,10 @@ a {
   aspect-ratio: 3.6 / 1;
   object-fit: contain;
   display: block;
+}
+
+.rail-loco.is-reverse img {
+  transform: scaleX(-1);
 }
 
 .rail-wagon {
@@ -1600,43 +1608,47 @@ a {
 
 .theme-pull {
   position: fixed;
-  top: 0;
-  right: 44px;
+  top: 98px;
+  right: 36px;
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
+  background: linear-gradient(180deg, rgba(215, 63, 63, 0.14), rgba(215, 63, 63, 0.04));
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 8px 10px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px rgba(28, 20, 18, 0.16);
   -webkit-tap-highlight-color: transparent;
 }
 
 .theme-pull-cord {
-  width: 2px;
-  height: 52px;
-  background: var(--border);
-  transition: background 0.3s ease;
+  width: 3px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  transition: height 0.3s ease;
 }
 
 .theme-pull-knob {
-  width: 42px;
-  height: 42px;
-  margin-top: -3px;
+  width: 44px;
+  height: 44px;
+  margin-top: -2px;
   border-radius: 50%;
   background: var(--surface);
   border: 2px solid var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
-  box-shadow: 0 6px 14px rgba(20, 14, 12, 0.15);
+  font-size: 20px;
+  box-shadow: 0 6px 14px rgba(20, 14, 12, 0.22);
   transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
 }
 
 .theme-pull:hover .theme-pull-knob {
-  transform: scale(1.06);
+  transform: translateY(2px) scale(1.06);
 }
 
 .theme-pull.pulling .theme-pull-cord {
@@ -1648,9 +1660,9 @@ a {
 }
 
 @keyframes theme-cord-pull {
-  0%   { height: 52px; }
-  35%  { height: 84px; }
-  100% { height: 52px; }
+  0%   { height: 36px; }
+  35%  { height: 68px; }
+  100% { height: 36px; }
 }
 
 @keyframes theme-knob-pull {
@@ -1661,7 +1673,13 @@ a {
 }
 
 @media (max-width: 640px) {
-  .theme-pull { right: 16px; }
+  .theme-pull {
+    top: 94px;
+    right: 14px;
+    padding: 4px 6px 8px;
+  }
+  .theme-pull-cord { height: 26px; }
+  .theme-pull-knob { width: 38px; height: 38px; font-size: 17px; }
 }
 
 /* ---------------------------- Footer ---------------------------- */
