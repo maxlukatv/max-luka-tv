@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('mltv-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="alternate icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ channel.name }}{% endblock %}</title>
+  {% block meta %}{% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="rail-header" aria-label="Seitennavigation">
+    <div class="rail-topbar">
+      <a class="rail-brand" href="/">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Max-Luka TV Logo" class="rail-logo">
+        <span class="rail-title">Max-Luka TV</span>
+        <span class="rail-sub">Offizielle Webseite</span>
+      </a>
+
+      <div class="rail-topbar-right">
+        <button type="button" class="rail-auth-btn" disabled title="In Arbeit (WIP)">
+          Anmelden / Registrieren <span class="rail-wip">WIP</span>
+        </button>
+        <div class="rail-subs" aria-live="polite">
+          Abonnenten: <strong id="subscriberCount">{{ subscriber_count if subscriber_count is not none else '0.000' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="rail-track-wrap" aria-label="Schnellzugriff">
+      <div class="rail-track" id="railTrack" style="--rail-img: url('{{ url_for('static', filename='img/schiene.png') }}');">
+        <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug nach links/rechts fahren">
+          <img src="{{ url_for('static', filename='img/dampflok.png') }}" alt="Dampflokomotive">
+        </button>
+
+        <a class="rail-wagon" href="/#videos"><span>Videos</span></a>
+        <a class="rail-wagon" href="/#shorts"><span>Shorts</span></a>
+        <a class="rail-wagon" href="/#playlists"><span>Playlists</span></a>
+        <a class="rail-wagon" href="/#events"><span>Events</span></a>
+        <a class="rail-wagon" href="/signale"><span>Signale</span></a>
+        <a class="rail-wagon" href="/community"><span>Community</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <button type="button" class="theme-pull" aria-label="Zu Dunkelmodus wechseln">
+    <span class="theme-pull-cord"></span>
+    <span class="theme-pull-knob">☀️</span>
+  </button>
+
+  <div class="hazard-stripe" aria-hidden="true"></div>
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>{{ channel.name if channel is defined else 'Max-Luka TV' }} © {{ copyright_year }}</span>
+      <span class="footer-sep">·</span>
+      <span>Erstellt mit Python &amp; Flask &amp; AI</span>
+      <span class="footer-sep">·</span>
+      <a href="{{ url_for('impressum') }}">Impressum</a>
+      <span class="footer-sep">·</span>
+      <a href="{{ url_for('datenschutz') }}">Datenschutz</a>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script>
+    (() => {
+      const wrap = document.querySelector(".rail-track-wrap");
+      const loco = document.getElementById("railLocoBtn");
+      if (!wrap || !loco) return;
+
+      let dir = 1;
+      loco.addEventListener("click", () => {
+        const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+        if (maxScroll <= 8) return;
+
+        const step = Math.max(180, Math.round(wrap.clientWidth * 0.55));
+        if (wrap.scrollLeft >= maxScroll - 8) dir = -1;
+        if (wrap.scrollLeft <= 8) dir = 1;
+
+        wrap.scrollBy({ left: step * dir, behavior: "smooth" });
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

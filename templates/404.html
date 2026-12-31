@@ -1,100 +1,1057 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('mltv-theme') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
-  <link rel="alternate icon" href="{{ url_for('static', filename='img/favicon.png') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 – Seite nicht gefunden | {{ channel.name }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
 
-  <!-- ============ HEADER ============ -->
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a href="/#top" class="logo">
-        {% if channel_avatar %}
-        <img class="logo-avatar" src="{{ channel_avatar }}" alt="{{ channel.name }}">
-        {% else %}
-        <span class="logo-mark">MLTV</span>
-        {% endif %}
-        <span class="logo-text">{{ channel.name }}</span>
-      </a>
-      <div class="header-badges">
-        <div class="status-badge">
-          <span class="status-dot"></span>
-          LIVE
-        </div>
-      </div>
-    </div>
-  </header>
+{% block title %}404 – Seite nicht gefunden | {{ channel.name }}{% endblock %}
 
-  <!-- ============ HELL-/DUNKELMODUS-KETTCHEN ============ -->
-  <button type="button" class="theme-pull" aria-label="Zu Dunkelmodus wechseln">
-    <span class="theme-pull-cord"></span>
-    <span class="theme-pull-knob">☀️</span>
-  </button>
-
-  <!-- ============ SCHNELLZUGRIFF ============ -->
-  <nav class="quicknav" aria-label="Schnellzugriff">
-    <div class="wrap quicknav-inner">
-      {% for item in nav_items %}
-      <a class="quicknav-link {{ item.class if item.class else '' }}" href="{{ item.href }}">{{ item.label }}</a>
-      {% endfor %}
-    </div>
-  </nav>
-
-  <!-- ============ WARNSTREIFEN ============ -->
-  <div class="hazard-stripe" aria-hidden="true"></div>
-
+{% block content %}
   <main id="top">
     <section class="hero" style="padding: 64px 0 80px; text-align: center;">
       <div class="wrap hero-inner" style="display: flex; flex-direction: column; align-items: center;">
         <p class="eyebrow">FEHLERCODE 404 · SIGNALSTÖRUNG</p>
-        
+
         <h1 class="hero-title" style="font-size: clamp(56px, 8vw, 96px); margin-bottom: 8px; line-height: 1;">Ups!</h1>
         <p class="hero-tagline" style="font-size: clamp(18px, 2.5vw, 24px); margin-bottom: 32px;">Hier gibt es leider nichts zu sehen!</p>
-        
-        <!-- Kaputtes Formsignal -->
+
         <div style="margin: 8px 0 36px; display: flex; justify-content: center;">
           <img src="{{ url_for('static', filename='img/signal_404.png') }}" alt="Kaputtes Formsignal (Fehler 404)" style="max-height: 280px; width: auto; object-fit: contain;">
         </div>
 
-        <!-- Button zurück zur Startseite -->
         <div class="hero-cta">
           <a href="/" class="btn btn-primary">← Zurück zur Startseite</a>
         </div>
       </div>
     </section>
   </main>
+{% endblock %}
+```[cite: 5, 6]
 
-  <!-- ============ FOOTER ============ -->
-<footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span>{{ channel.name if channel is defined else 'Max-Luka TV' }} © {{ copyright_year }}</span>
-      <span class="footer-sep">·</span>
-      <span>Erstellt mit Python &amp; Flask &amp; AI</span>
-      <span class="footer-sep">·</span>
-      <a href="{{ url_for('impressum') }}">Impressum</a>
-      <span class="footer-sep">·</span>
-      <a href="{{ url_for('datenschutz') }}">Datenschutz</a>
+### 2. `datenschutz_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}Datenschutzerklärung – {{ channel.name }}{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="section">
+      <div class="wrap" style="max-width: 800px;">
+        <p class="eyebrow">Rechtliches</p>
+        <h1 class="section-title">Datenschutzerklärung</h1>
+
+        <h2>1. Allgemeine Hinweise</h2>
+        <p class="about-text">
+          Der Schutz deiner persönlichen Daten ist mir wichtig. Diese Website wird rein privat betrieben.
+          Es werden keine Tracking-Tools, keine Analyse-Cookies und keine Werbenetzwerke eingesetzt.
+          Personenbezogene Daten werden nur im technisch notwendigen Umfang verarbeitet.
+        </p>
+
+        <h2 style="margin-top: 24px;">2. Verantwortlicher für die Datenverarbeitung</h2>
+        <p class="about-text">
+          Max-Luka Schulze<br>
+          E-Mail: <a href="mailto:schieneundweiche9@gmail.com" style="color: var(--accent-2); font-weight: 600;">schieneundweiche9@gmail.com</a>
+        </p>
+
+        <h2 style="margin-top: 24px;">3. Hosting und Domain</h2>
+        <p class="about-text">
+          Diese Website wird auf der Plattform <strong>Render</strong> (Render Services, Inc.) gehostet.
+          Die Domain-Verwaltung erfolgt über <strong>IONOS</strong> (IONOS SE).
+          Beim Aufrufen der Website verarbeiten die jeweiligen Server automatisch technische Zugriffsdaten
+          (sogenannte Server-Logfiles), um die Auslieferung und Sicherheit der Website zu gewährleisten.
+        </p>
+
+        <h2 style="margin-top: 24px;">4. Server-Logfiles</h2>
+        <p class="about-text">Dazu gehören unter anderem:</p>
+        <ul class="einsendung-list">
+          <li>Verwendeter Webbrowser und Betriebssystem</li>
+          <li>Referrer-URL (zuvor besuchte Seite)</li>
+          <li>Uhrzeit der Serveranfrage</li>
+          <li>IP-Adresse des zugreifenden Rechners</li>
+        </ul>
+        <p class="about-text">
+          Diese Daten dienen ausschließlich der technischen Funktion und Sicherheit der Website
+          und werden von mir nicht mit anderen Datenquellen zusammengeführt.
+        </p>
+
+        <h2 style="margin-top: 24px;">5. Cookies und lokaler Speicher (LocalStorage)</h2>
+        <p class="about-text">
+          Diese Website setzt keine Tracking-Cookies ein. Lediglich deine Auswahl für den
+          Hell-/Dunkelmodus (<code>mltv-theme</code>) wird lokal im Browser gespeichert (<code>localStorage</code>),
+          damit die Darstellung beim nächsten Besuch erhalten bleibt. Diese Information verlässt deinen Browser nicht.
+        </p>
+
+        <h2 style="margin-top: 24px;">6. Externe Schriftarten (Google Fonts)</h2>
+        <p class="about-text">
+          Zur einheitlichen Darstellung nutzt diese Website aktuell Schriftarten von Google Fonts
+          (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>). Beim Laden der Seiten
+          stellt dein Browser eine Verbindung zu Google-Servern her, wodurch technisch bedingt deine IP-Adresse
+          an Google übermittelt werden kann.
+        </p>
+
+        <h2 style="margin-top: 24px;">7. YouTube, Instagram, WhatsApp &amp; Google Formulare</h2>
+        <p class="about-text">
+          Die Website ruft über die YouTube Data API öffentlich verfügbare Kanal- und Video-Informationen
+          (z. B. Titel, Thumbnails, Aufrufzahlen) serverseitig ab. Wenn du auf Links zu YouTube, Instagram,
+          der WhatsApp-Community oder dem Google-Formular für Video-Einsendungen klickst, verlässt du diese Website;
+          ab diesem Moment gelten die Datenschutzbestimmungen der jeweiligen Anbieter.
+        </p>
+
+        <h2 style="margin-top: 24px;">8. Kontakt per E-Mail</h2>
+        <p class="about-text">
+          Wenn du mich per E-Mail kontaktierst, werden deine übermittelten Daten ausschließlich zur Bearbeitung
+          der Anfrage verwendet und nicht an Dritte weitergegeben.
+        </p>
+
+        <p style="margin-top: 32px;">
+          <a href="{{ url_for('index') }}" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </p>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 7]
+
+### 3. `einsendung_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}Video-Einsendung – {{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="Schick deine Zug- und Bahn-Videos an {{ channel.name }} ein.">
+{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="hero" style="padding: 64px 0 40px;">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Mitmachen</p>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 52px);">Video-Einsendung</h1>
+        <p class="hero-tagline">
+          Du hast spannende Zug- oder Bahn-Aufnahmen gemacht - z.B. Dashcam-Videos
+          von Vorbeifahrten, Bahnübergängen oder Streckenfahrten? Schick sie mir ein,
+          die besten zeige ich auf {{ channel.name }}!
+        </p>
+        <div class="hero-cta">
+          <a href="#einreichen" class="btn btn-primary">Weiter zur Einsendung</a>
+          <a href="/#top" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Worauf es ankommt</p>
+        <h2 class="section-title">Anforderungen an dein Video</h2>
+        <ul class="einsendung-list">
+          <li>Inhalt: nur <strong>spannende</strong> Aufnahmen - z.B. Führerstandsmitfahrten, Sonderzüge oder besondere/außergewöhnliche Ereignisse rund um Züge. Gewöhnliche Vorbeifahrten ohne besonderes Ereignis werden <strong>nicht</strong> angenommen.</li>
+          <li>Nur europäische Züge: Deutschland, Niederlande, Österreich, Frankreich, Polen, Tschechien oder Dänemark.</li>
+          <li>Mindestauflösung 1080p - je höher, desto besser, am liebsten 4K.</li>
+          <li>Querformat wird bevorzugt. Hochformat nur in Ausnahmefällen bei besonders spannendem Inhalt.</li>
+          <li>Dateiformat MP4, maximal 2 GB - bei Führerstandsmitfahrten oder besonders außergewöhnlichen Aufnahmen sind auch größere Dateien möglich.</li>
+          <li>Keine störenden Hintergrundgeräusche oder fremde Musik im Video - solche Einsendungen werden sonst abgelehnt oder der Ton wird stummgeschaltet.</li>
+          <li>Falls Personen erkennbar zu sehen sind: bitte nur mit deren Einverständnis, oder Gesichter/Kennzeichen vorher unkenntlich machen.</li>
+          <li>Du musst das Video selbst gefilmt haben oder die ausdrückliche Erlaubnis der Rechteinhaberin bzw. des Rechteinhabers besitzen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--border);">
+      <div class="wrap">
+        <p class="eyebrow">Bitte vorher lesen</p>
+        <h2 class="section-title">Einsendebedingungen</h2>
+        <ul class="einsendung-list">
+          <li>Mit dem Absenden bestätigst du, dass du Urheber:in des Videos bist oder die notwendigen Rechte daran besitzt.</li>
+          <li>Du räumst {{ channel.name }} ein einfaches, zeitlich und räumlich unbeschränktes Nutzungsrecht ein, das Video (ggf. geschnitten, kommentiert oder mit Musik unterlegt) auf YouTube, Instagram und weiteren Kanälen von {{ channel.name }} zu veröffentlichen.</li>
+          <li>Es besteht kein automatischer Anspruch auf Veröffentlichung. Über die Verwendung entscheidet {{ channel.name }} nach eigenem Ermessen.</li>
+          <li>Eine Vergütung für eingesendete Videos ist nicht vorgesehen, sofern nicht ausdrücklich etwas anderes vereinbart wurde.</li>
+          <li>Auf Wunsch wird dein Name bzw. Kanal bei Verwendung im Video genannt - gib das gerne im Formular an.</li>
+          <li>Du versicherst, dass mit deiner Einsendung keine Rechte Dritter verletzt werden (z.B. Persönlichkeitsrechte abgebildeter Personen, Urheberrechte an Musik, Marken- oder Kennzeichenrechte).</li>
+          <li>{{ channel.name }} behält sich vor, Einsendungen ohne Angabe von Gründen abzulehnen oder nicht zu veröffentlichen.</li>
+          <li>Die im Formular angegebenen Kontaktdaten (z.B. Name, E-Mail) werden ausschließlich zur Rückfrage bezüglich deiner Einsendung verwendet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: 1px solid var(--border);">
+      <div class="wrap">
+        <p class="eyebrow">Rechtliches</p>
+        <h2 class="section-title">AGB / Nutzungsbedingungen für Einsendungen</h2>
+
+        <div class="videos-notice" style="margin-bottom: 24px;">
+          Hinweis: Dieser Text ist eine allgemeine Vorlage und keine
+          Rechtsberatung. Für eine rechtssichere Fassung - insbesondere bei
+          häufigeren Einsendungen oder falls der Kanal kommerziell wird -
+          empfiehlt sich die Prüfung durch eine Rechtsanwältin oder einen
+          Rechtsanwalt bzw. einen spezialisierten Dienst.
+        </div>
+
+        <ul class="einsendung-list">
+          <li><strong>1. Geltungsbereich.</strong> Diese Bedingungen gelten für alle Video-Einsendungen über das Einsende-Formular an {{ channel.name }}.</li>
+          <li><strong>2. Teilnahmeberechtigung.</strong> Die Einsendung steht grundsätzlich allen offen. Minderjährige benötigen die Zustimmung eines Erziehungsberechtigten.</li>
+          <li><strong>3. Rechteeinräumung.</strong> Mit der Einsendung räumst du {{ channel.name }} das in den Einsendebedingungen genannte Nutzungsrecht ein. Du bleibst Urheber:in deines Videos.</li>
+          <li><strong>4. Haftung.</strong> {{ channel.name }} übernimmt keine Haftung für den Verlust eingesendeter Dateien. Für den Inhalt der Einsendung (insb. Rechte Dritter) ist allein die einsendende Person verantwortlich.</li>
+          <li><strong>5. Ausschluss.</strong> Einsendungen mit rechtswidrigen, beleidigenden, gewaltverherrlichenden oder diskriminierenden Inhalten werden nicht berücksichtigt.</li>
+          <li><strong>6. Datenschutz.</strong> Die Verarbeitung übermittelter personenbezogener Daten erfolgt im Rahmen der Google-Formulare-Nutzungsbedingungen sowie ausschließlich zum Zweck der Bearbeitung der Einsendung.</li>
+          <li><strong>7. Änderungen.</strong> {{ channel.name }} behält sich vor, diese Bedingungen jederzeit anzupassen. Es gilt die zum Zeitpunkt der Einsendung veröffentlichte Fassung.</li>
+          <li><strong>8. Kontakt.</strong> Fragen zu diesen Bedingungen gerne über die WhatsApp Community oder Instagram-Kanäle von {{ channel.name }}.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="einreichen" style="border-top: 1px solid var(--border); text-align: center;">
+      <div class="wrap" style="max-width: 640px;">
+        <p class="eyebrow" style="justify-content: center; display: flex;">Letzter Schritt</p>
+        <h2 class="section-title">Bereit zum Einsenden?</h2>
+        <label class="einsendung-consent">
+          <input type="checkbox" id="einsendung-consent-checkbox">
+          <span>Ich habe die Anforderungen, Einsendebedingungen und AGB oben gelesen und bin damit einverstanden.</span>
+        </label>
+        <a href="{{ form_url }}" target="_blank" rel="noopener" id="einsendung-submit-btn" class="btn btn-primary btn-disabled" aria-disabled="true">Zum Einsende-Formular</a>
+        <p class="einsendung-hint" id="einsendung-hint">Bitte zuerst das Kästchen oben anhaken.</p>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const checkbox = document.getElementById('einsendung-consent-checkbox');
+      const button = document.getElementById('einsendung-submit-btn');
+      const hint = document.getElementById('einsendung-hint');
+
+      function updateState() {
+        if (checkbox.checked) {
+          button.classList.remove('btn-disabled');
+          button.setAttribute('aria-disabled', 'false');
+          hint.style.display = 'none';
+        } else {
+          button.classList.add('btn-disabled');
+          button.setAttribute('aria-disabled', 'true');
+          hint.style.display = 'block';
+        }
+      }
+
+      checkbox.addEventListener('change', updateState);
+
+      button.addEventListener('click', function (e) {
+        if (!checkbox.checked) {
+          e.preventDefault();
+          hint.style.color = 'var(--accent)';
+        }
+      });
+
+      updateState();
+    })();
+  </script>
+{% endblock %}
+```[cite: 6, 8]
+
+### 4. `event_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}Events – {{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="Alle Events und Termine von {{ channel.name }}.">
+{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="hero" style="padding: 64px 0 40px;">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Termine</p>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 52px);">Alle Events</h1>
+        <p class="hero-tagline">Termine, Livestreams und Aktionen rund um {{ channel.name }}.</p>
+        <div class="hero-cta">
+          <a href="/#top" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section news" id="event-list">
+      <div class="wrap">
+        {% if events %}
+        <div class="news-list">
+          {% for item in events %}
+          {% if item.link %}<a href="{{ item.link }}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">{% endif %}
+          <article class="news-card">
+            <div class="news-meta">
+              <span class="news-tag">TERMIN</span>
+              <span class="news-date">{{ item.date }}</span>
+            </div>
+            <h3 class="news-title">{{ item.title }}</h3>
+            <p class="news-text">{{ item.description }}</p>
+            {% if item.link %}<p class="news-text" style="color: var(--accent-2); font-weight: 600; margin-top: 8px;">Mehr erfahren →</p>{% endif %}
+          </article>
+          {% if item.link %}</a>{% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="videos-notice">Aktuell sind keine Events geplant - schau bald wieder vorbei!</div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 9]
+
+### 5. `impressum_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}Impressum – {{ channel.name }}{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="section">
+      <div class="wrap" style="max-width: 800px;">
+        <p class="eyebrow">Rechtliches</p>
+        <h1 class="section-title">Impressum / Kontakt</h1>
+
+        <div class="videos-notice" style="margin-bottom: 28px;">
+          Dies ist eine rein private Website für meine Community rund um den
+          YouTube-Kanal {{ channel.name }}. Es werden keine kommerziellen oder
+          geschäftsmäßigen Zwecke verfolgt.
+        </div>
+
+        <h2 style="margin-top: 24px;">Angaben zum Betreiber</h2>
+        <p class="about-text">
+          <strong>Inhaber:</strong> Max-Luka Schulze
+        </p>
+
+        <h2 style="margin-top: 24px;">Kontakt</h2>
+        <p class="about-text">
+          <strong>E-Mail:</strong>
+          <a href="mailto:schieneundweiche9@gmail.com" style="color: var(--accent-2); font-weight: 600;">schieneundweiche9@gmail.com</a>
+        </p>
+
+        <p style="margin-top: 32px;">
+          <a href="{{ url_for('index') }}" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </p>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 10]
+
+### 6. `index_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}{{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ channel.tagline }}">
+{% endblock %}
+
+{% block content %}
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {% for i in range(2) %}
+      <span class="ticker-item">{{ channel.name }}</span>
+      <span class="ticker-sep">//</span>
+      {% for link in links %}
+      <span class="ticker-item">{{ link.name }}: {{ link.handle }}</span>
+      <span class="ticker-sep">//</span>
+      {% endfor %}
+      {% for video in latest_videos %}
+      <span class="ticker-item">NEUES VIDEO: {{ video.title }}</span>
+      <span class="ticker-sep">//</span>
+      {% endfor %}
+      {% endfor %}
     </div>
-  </footer>
+  </div>
 
-  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
-</html>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">YouTube-Kanal</p>
+        <h1 class="hero-title">{{ channel.name }}</h1>
+        <p class="hero-tagline">{{ channel.tagline }}</p>
+        <div class="hero-cta">
+          {% if links %}
+          <a href="{{ links[0].url }}" target="_blank" rel="noopener" class="btn btn-primary">
+            {{ links[0].name }} abonnieren
+          </a>
+          {% endif %}
+          <a href="#links" class="btn btn-ghost">Alle Kanäle</a>
+        </div>
+      </div>
+      <div class="hero-avatar-wrap">
+        {% if channel_avatar %}
+        <img class="hero-avatar" src="{{ channel_avatar }}" alt="{{ channel.name }}">
+        {% else %}
+        <div class="hero-frame" aria-hidden="true">
+          <span class="frame-label">YouTube</span>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section stats" id="stats">
+      <div class="wrap">
+        {% if subscriber_count is not none %}
+        <div class="stat-block">
+          <span class="stat-number">{{ "{:,}".format(subscriber_count).replace(",", ".") }}</span>
+          <span class="stat-label">Abonnenten</span>
+        </div>
+        <div class="stat-progress">
+          <div class="stat-progress-bar" style="width: {{ subscriber_progress_percent }}%;"></div>
+        </div>
+        {% if subscriber_remaining and subscriber_remaining > 0 %}
+        <p class="stat-note">
+          Noch <strong>{{ "{:,}".format(subscriber_remaining).replace(",", ".") }}</strong>
+          Abonnenten bis {{ "{:,}".format(subscriber_goal).replace(",", ".") }}!
+        </p>
+        {% else %}
+        <p class="stat-note">🎉 Ziel von {{ "{:,}".format(subscriber_goal).replace(",", ".") }} Abonnenten erreicht!</p>
+        {% endif %}
+        {% elif videos_error %}
+        <p class="stat-note">{{ videos_error }}</p>
+        {% else %}
+        <p class="stat-note">Die Abonnentenzahl ist auf YouTube derzeit ausgeblendet.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <div class="wrap">
+        <p class="eyebrow">Über mich</p>
+        <p class="about-text">{{ channel.bio }}</p>
+      </div>
+    </section>
+
+    {% if videos_error %}
+    <section class="section">
+      <div class="wrap">
+        <div class="videos-notice">{{ videos_error }}</div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if latest_videos %}
+    <section class="section news" id="latest-videos">
+      <div class="wrap">
+        <p class="eyebrow">Automatisch aktuell</p>
+        <h2 class="section-title">Neueste Videos</h2>
+        <div class="departure-board">
+          {% for video in latest_videos %}
+          <a class="departure-row {% if video.is_new %}departure-row--new{% endif %}" href="{{ video.url }}" target="_blank" rel="noopener">
+            <span class="departure-thumb" style="background-image:url('{{ video.thumbnail }}')"></span>
+            <span class="departure-body">
+              {% if video.is_new %}<span class="new-badge">NEU</span>{% endif %}
+              <span class="departure-title">{{ video.title }}</span>
+            </span>
+            <span class="departure-meta">
+              {{ video.published_at }}
+              <span class="departure-views">{{ "{:,}".format(video.views).replace(",", ".") }} Aufrufe</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if top_videos %}
+    <section class="section news" id="top-videos">
+      <div class="wrap">
+        <p class="eyebrow">Meistgesehen</p>
+        <h2 class="section-title">Top Videos</h2>
+        <div class="video-grid">
+          {% for video in top_videos %}
+          <a class="video-card" href="{{ video.url }}" target="_blank" rel="noopener">
+            <span class="video-thumb" style="background-image:url('{{ video.thumbnail }}')">
+              <span class="video-play">▶</span>
+              <span class="video-rank">#{{ loop.index }}</span>
+            </span>
+            <span class="video-body">
+              <span class="video-title">{{ video.title }}</span>
+              <span class="video-meta">{{ "{:,}".format(video.views).replace(",", ".") }} Aufrufe</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if latest_shorts %}
+    <section class="section news" id="latest-shorts">
+      <div class="wrap">
+        <p class="eyebrow">Automatisch aktuell</p>
+        <h2 class="section-title">Neueste Shorts</h2>
+        <div class="video-grid video-grid--shorts">
+          {% for video in latest_shorts %}
+          <a class="video-card video-card--short {% if video.is_new %}video-card--new{% endif %}" href="{{ video.url }}" target="_blank" rel="noopener">
+            <span class="video-thumb video-thumb--short" style="background-image:url('{{ video.thumbnail }}')">
+              <span class="video-play">▶</span>
+              {% if video.is_new %}<span class="new-badge">NEU</span>{% endif %}
+            </span>
+            <span class="video-body">
+              <span class="video-title">{{ video.title }}</span>
+              <span class="video-meta">{{ video.published_at }} · {{ "{:,}".format(video.views).replace(",", ".") }} Aufrufe</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if top_shorts %}
+    <section class="section news" id="top-shorts">
+      <div class="wrap">
+        <p class="eyebrow">Meistgesehen</p>
+        <h2 class="section-title">Top Shorts</h2>
+        <div class="video-grid video-grid--shorts">
+          {% for video in top_shorts %}
+          <a class="video-card video-card--short" href="{{ video.url }}" target="_blank" rel="noopener">
+            <span class="video-thumb video-thumb--short" style="background-image:url('{{ video.thumbnail }}')">
+              <span class="video-play">▶</span>
+              <span class="video-rank">#{{ loop.index }}</span>
+            </span>
+            <span class="video-body">
+              <span class="video-title">{{ video.title }}</span>
+              <span class="video-meta">{{ "{:,}".format(video.views).replace(",", ".") }} Aufrufe</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if playlists %}
+    <section class="section news" id="playlists">
+      <div class="wrap">
+        <p class="eyebrow">Sammlungen</p>
+        <h2 class="section-title">Playlists</h2>
+        <div class="video-grid">
+          {% for playlist in playlists %}
+          <a class="video-card" href="{{ playlist.url }}" target="_blank" rel="noopener">
+            <span class="video-thumb" style="background-image:url('{{ playlist.thumbnail }}')">
+              <span class="video-play">▶</span>
+              <span class="video-rank">{{ playlist.item_count }} Videos</span>
+            </span>
+            <span class="video-body">
+              <span class="video-title">{{ playlist.title }}</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section news" id="events">
+      <div class="wrap">
+        <p class="eyebrow">Termine</p>
+        <h2 class="section-title">Events</h2>
+        {% if events %}
+        <div class="news-list">
+          {% for event in events %}
+          <article class="news-card">
+            <div class="news-meta">
+              <span class="news-tag">TERMIN</span>
+              <span class="news-date">{{ event.date }}</span>
+            </div>
+            <h3 class="news-title">{{ event.title }}</h3>
+            <p class="news-text">{{ event.description }}</p>
+            {% if event.link %}
+            <a class="btn btn-ghost" href="{{ event.link }}" target="_blank" rel="noopener" style="margin-top: 14px;">Mehr erfahren</a>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="videos-notice">Aktuell sind keine Events geplant - schau bald wieder vorbei!</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section links" id="links">
+      <div class="wrap">
+        <p class="eyebrow">Kanäle</p>
+        <h2 class="section-title">Folge Max-Luka TV</h2>
+        <div class="links-grid">
+          {% for link in links %}
+          <a class="link-card {% if link.featured %}link-card--featured{% endif %}" href="{{ link.url }}" target="_blank" rel="noopener">
+            {% if link.featured %}<span class="link-badge">★ Community-Favorit</span>{% endif %}
+            <span class="link-icon" data-icon="{{ link.icon }}"></span>
+            <span class="link-body">
+              <span class="link-name">{{ link.name }}</span>
+              <span class="link-handle">{{ link.handle }}</span>
+              <span class="link-desc">{{ link.description }}</span>
+            </span>
+            <span class="link-arrow">→</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 11]
+
+### 7. `news_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}News – {{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="Alle News und Ankündigungen von {{ channel.name }}.">
+{% endblock %}
+
+{% block content %}
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {% for i in range(2) %}
+      <span class="ticker-item">{{ channel.name }}</span>
+      <span class="ticker-sep">//</span>
+      {% for item in news_items %}
+      <span class="ticker-item">{{ item.tag }}: {{ item.title }}</span>
+      <span class="ticker-sep">//</span>
+      {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="hero" style="padding: 64px 0 40px;">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Ankündigungen</p>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 52px);">Alle News</h1>
+        <p class="hero-tagline">Neuigkeiten und Ankündigungen rund um {{ channel.name }}.</p>
+        <div class="hero-cta">
+          <a href="/#top" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section news" id="news-list">
+      <div class="wrap">
+        {% if news_items %}
+        <div class="news-list">
+          {% for item in news_items %}
+          {% if item.link %}<a href="{{ item.link }}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">{% endif %}
+          <article class="news-card">
+            <div class="news-meta">
+              <span class="news-tag">{{ item.tag }}</span>
+              <span class="news-date">{{ item.date }}</span>
+            </div>
+            <h3 class="news-title">{{ item.title }}</h3>
+            <p class="news-text">{{ item.text }}</p>
+            {% if item.link %}<p class="news-text" style="color: var(--accent-2); font-weight: 600; margin-top: 8px;">Ansehen →</p>{% endif %}
+          </article>
+          {% if item.link %}</a>{% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="videos-notice">Aktuell gibt es noch keine News - schau bald wieder vorbei!</div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 12]
+
+### 8. `schiene_und_weiche_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}{{ community.name }} – {{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ community.tagline }}">
+{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="hero" style="padding: 64px 0 40px;">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Community</p>
+        <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 64px);">{{ community.name }}</h1>
+        <p class="hero-tagline">{{ community.tagline }}</p>
+        <div class="hero-cta">
+          <a href="{{ community.whatsapp_link }}" target="_blank" rel="noopener" class="btn btn-primary">Community beitreten</a>
+          <a href="{{ community.instagram_link }}" target="_blank" rel="noopener" class="btn btn-ghost">Instagram folgen</a>
+        </div>
+      </div>
+      <div class="hero-avatar-wrap">
+        <img class="hero-avatar" src="{{ url_for('static', filename='img/schiene-und-weiche.jpg') }}" alt="{{ community.name }}">
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Profil</p>
+        <h2 class="section-title">Über die Community</h2>
+        <p class="about-text">{{ community.bio }}</p>
+
+        <div class="community-stats">
+          <div class="community-stat">
+            <span class="community-stat-number">{{ community.member_count }}</span>
+            <span class="community-stat-label">Mitglieder</span>
+          </div>
+          <div class="community-stat">
+            <span class="community-stat-number">{{ community.instagram_handle }}</span>
+            <span class="community-stat-label">Instagram</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Was wir bieten</p>
+        <h2 class="section-title">Darum lohnt sich der Beitritt</h2>
+        <div class="video-grid">
+          {% for angebot in angebote %}
+          <div class="offer-card">
+            <h3 class="offer-title">{{ angebot.title }}</h3>
+            <p class="offer-text">{{ angebot.text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Team</p>
+        <h2 class="section-title">Unsere Admins</h2>
+        <div class="admin-grid">
+          {% for admin in admins %}
+          <div class="admin-card">
+            <span class="admin-avatar">{{ admin.name[0] }}</span>
+            <span class="admin-name">{{ admin.name }}</span>
+            <span class="admin-role">{{ admin.role }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Bitte beachten</p>
+        <h2 class="section-title">Regeln in unserer Community</h2>
+
+        <details class="rules-accordion">
+          <summary class="rules-summary">Regeln anzeigen / ausblenden</summary>
+          <div class="rules-content">
+            <ol class="rules-list">
+              {% for regel in regeln %}
+              <li>
+                <span class="rules-item-title">{{ regel.title }}</span>
+                <span class="rules-item-text">{{ regel.text }}</span>
+              </li>
+              {% endfor %}
+            </ol>
+            <p class="rules-penalty">{{ strafen_hinweis }}</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" style="text-align: center;">
+      <div class="wrap">
+        <p class="eyebrow" style="justify-content: center; display: flex;">Kontakt</p>
+        <h2 class="section-title">Fragen an uns?</h2>
+        <p class="about-text" style="margin: 0 auto 28px; text-align: center;">
+          Schreib uns einfach eine E-Mail: <a href="mailto:{{ community.contact_email }}" style="color: var(--accent-2); font-weight: 600;">{{ community.contact_email }}</a>
+        </p>
+        <div class="hero-cta" style="justify-content: center;">
+          <a href="{{ community.whatsapp_link }}" target="_blank" rel="noopener" class="btn btn-primary">Jetzt Community beitreten</a>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+```[cite: 6, 13]
+
+### 9. `signale_lernen_2.html`
+```html
+{% extends "base.html" %}
+
+{% block title %}Signale lernen – {{ channel.name }}{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="Lerne Bahnsignale spielerisch kennen - als Hobby-Quiz oder zum Nachschlagen im Katalog.">
+{% endblock %}
+
+{% block content %}
+  <main id="top">
+    <section class="hero" style="padding: 56px 0 32px;">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Mini-Spiel &amp; Nachschlagewerk</p>
+        <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 64px);">Signale lernen</h1>
+        <p class="hero-tagline">
+          Teste dein Wissen über Bahnsignale im Quiz, oder schau in Ruhe im
+          Katalog nach - mit {{ fragen_pro_runde }} zufälligen Fragen pro
+          Quiz-Runde.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0; padding-bottom: 0; border-top: none;">
+      <div class="wrap">
+        <div class="signal-disclaimer">
+          <span class="signal-disclaimer-icon">ℹ️</span>
+          <p>
+            <strong>Nur zum Spaß, nicht zur Ausbildung:</strong> Diese Seite ist ein
+            privates Hobby-Projekt zum spielerischen Lernen und Ausprobieren.
+            Sie ersetzt <strong>keine</strong> offizielle Triebfahrzeugführer-Ausbildung
+            und ist keine verlässliche Quelle für die echte Signalprüfung -
+            einzelne, seltenere Signale sind hier bewusst vereinfacht erklärt.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+
+        <div class="signal-mode-switch">
+          <button type="button" class="signal-mode-btn active" id="mode-quiz-btn">🎮 Quiz spielen</button>
+          <button type="button" class="signal-mode-btn" id="mode-katalog-btn">📖 Katalog durchsuchen</button>
+        </div>
+
+        <div id="bereich-quiz">
+
+          <div id="screen-start" style="text-align:center; padding: 24px 0;">
+            <p class="about-text" style="margin: 0 auto 24px;">
+              {{ fragen_pro_runde }} zufällige Fragen aus allen Signal-Kategorien,
+              jeweils 3 Antwortmöglichkeiten. Bei Signalen mit Ton kannst du
+              dir den Sound bis zu {{ sound_max }}-mal anhören.
+            </p>
+            <button type="button" class="btn btn-primary" id="btn-start">Quiz starten</button>
+          </div>
+
+          <div id="screen-quiz" style="display:none;">
+            <div class="signal-quiz-top">
+              <span class="signal-quiz-progress" id="quiz-progress">Frage 1 von {{ fragen_pro_runde }}</span>
+              <span class="signal-quiz-score" id="quiz-score">0 Punkte</span>
+            </div>
+            <div class="stat-progress" style="max-width:100%; margin: 0 0 32px;">
+              <div class="stat-progress-bar" id="quiz-progress-bar" style="width:0%;"></div>
+            </div>
+
+            <div class="signal-quiz-card">
+              <div class="signal-quiz-bild" id="quiz-bild"></div>
+              <button type="button" class="signal-sound-btn" id="quiz-sound-btn" style="display:none;">
+                🔊 Sound abspielen (<span id="quiz-sound-left">3</span>x übrig)
+              </button>
+              <h3 class="signal-quiz-frage" id="quiz-frage"></h3>
+              <div class="signal-quiz-optionen" id="quiz-optionen"></div>
+              <p class="signal-quiz-feedback" id="quiz-feedback"></p>
+            </div>
+          </div>
+
+          <div id="screen-ergebnis" style="display:none; text-align:center;">
+            <p class="eyebrow" style="justify-content:center; display:flex;">Runde beendet</p>
+            <h2 class="section-title">Dein Ergebnis</h2>
+            <div class="stat-number" id="ergebnis-punkte" style="text-align:center;">0</div>
+            <p class="stat-label" style="text-align:center;">Punkte</p>
+            <p class="about-text" id="ergebnis-details" style="text-align:center; margin:20px auto;"></p>
+            <div class="hero-cta" style="justify-content:center;">
+              <button type="button" class="btn btn-primary" id="btn-nochmal">Nochmal spielen</button>
+              <a href="/#top" class="btn btn-ghost">Zur Startseite</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="bereich-katalog" style="display:none;">
+          <p class="about-text" style="margin-bottom: 28px;">
+            Hier kannst du dir in Ruhe alle Signale ansehen und üben, ganz ohne Quiz-Druck.
+          </p>
+          {% for gruppe in katalog %}
+          <div class="signal-katalog-gruppe">
+            <h3 class="signal-katalog-titel">{{ gruppe.name }}</h3>
+            <div class="signal-katalog-grid">
+              {% for signal in gruppe.signale %}
+              <div class="signal-katalog-card">
+                {% if not signal.sound or not signal.bild.endswith('.mp3') %}
+                <div class="signal-katalog-bild">
+                  <img src="{{ url_for('static', filename=signal.bild) }}" alt="{{ signal.code }}" loading="lazy">
+                </div>
+                {% endif %}
+                <div class="signal-katalog-code">{{ signal.code }}</div>
+                <div class="signal-katalog-antwort">{{ signal.antwort }}</div>
+                {% if signal.sound %}
+                <button type="button" class="signal-sound-btn signal-sound-btn--klein" data-sound="{{ url_for('static', filename=signal.sound) }}">
+                  🔊 Sound
+                </button>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+      </div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      var SOUND_MAX = {{ sound_max | tojson }};
+      var PUNKTE_PRO_FRAGE = 100;
+
+      var modeQuizBtn = document.getElementById('mode-quiz-btn');
+      var modeKatalogBtn = document.getElementById('mode-katalog-btn');
+      var bereichQuiz = document.getElementById('bereich-quiz');
+      var bereichKatalog = document.getElementById('bereich-katalog');
+
+      modeQuizBtn.addEventListener('click', function () {
+        modeQuizBtn.classList.add('active');
+        modeKatalogBtn.classList.remove('active');
+        bereichQuiz.style.display = 'block';
+        bereichKatalog.style.display = 'none';
+      });
+      modeKatalogBtn.addEventListener('click', function () {
+        modeKatalogBtn.classList.add('active');
+        modeQuizBtn.classList.remove('active');
+        bereichQuiz.style.display = 'none';
+        bereichKatalog.style.display = 'block';
+      });
+
+      document.querySelectorAll('#bereich-katalog .signal-sound-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var audio = new Audio(btn.getAttribute('data-sound'));
+          audio.play().catch(function () {});
+        });
+      });
+
+      var screenStart = document.getElementById('screen-start');
+      var screenQuiz = document.getElementById('screen-quiz');
+      var screenErgebnis = document.getElementById('screen-ergebnis');
+      var quizProgress = document.getElementById('quiz-progress');
+      var quizProgressBar = document.getElementById('quiz-progress-bar');
+      var quizScoreEl = document.getElementById('quiz-score');
+      var quizBild = document.getElementById('quiz-bild');
+      var quizSoundBtn = document.getElementById('quiz-sound-btn');
+      var quizSoundLeft = document.getElementById('quiz-sound-left');
+      var quizFrage = document.getElementById('quiz-frage');
+      var quizOptionen = document.getElementById('quiz-optionen');
+      var quizFeedback = document.getElementById('quiz-feedback');
+
+      var state = { fragen: [], index: 0, punkte: 0, richtigCount: 0, gesperrt: false, soundUebrig: SOUND_MAX };
+
+      document.getElementById('btn-start').addEventListener('click', starteRunde);
+      document.getElementById('btn-nochmal').addEventListener('click', function () {
+        screenErgebnis.style.display = 'none';
+        screenStart.style.display = 'block';
+      });
+
+      quizSoundBtn.addEventListener('click', function () {
+        if (state.soundUebrig <= 0) { return; }
+        var frage = state.fragen[state.index];
+        if (!frage.sound) { return; }
+        var audio = new Audio('/static/' + frage.sound);
+        audio.play().catch(function () {});
+        state.soundUebrig -= 1;
+        quizSoundLeft.textContent = state.soundUebrig;
+        if (state.soundUebrig <= 0) {
+          quizSoundBtn.disabled = true;
+          quizSoundBtn.textContent = '🔇 Kein Versuch mehr übrig';
+        }
+      });
+
+      function starteRunde() {
+        fetch('/signale_lernen/fragen')
+          .then(function (resp) {
+            if (!resp.ok) { throw new Error('Fragen konnten nicht geladen werden'); }
+            return resp.json();
+          })
+          .then(function (fragen) {
+            state.fragen = fragen;
+            state.index = 0;
+            state.punkte = 0;
+            state.richtigCount = 0;
+            screenStart.style.display = 'none';
+            screenErgebnis.style.display = 'none';
+            screenQuiz.style.display = 'block';
+            zeigeFrage();
+          })
+          .catch(function () {
+            alert('Die Fragen konnten leider nicht geladen werden. Bitte versuch es erneut.');
+          });
+      }
+
+      function zeigeFrage() {
+        state.gesperrt = false;
+        state.soundUebrig = SOUND_MAX;
+        quizFeedback.textContent = '';
+        quizFeedback.className = 'signal-quiz-feedback';
+
+        var frage = state.fragen[state.index];
+        quizProgress.textContent = 'Frage ' + (state.index + 1) + ' von ' + state.fragen.length;
+        quizScoreEl.textContent = state.punkte + ' Punkte';
+        quizProgressBar.style.width = Math.round((state.index / state.fragen.length) * 100) + '%';
+
+        if (frage.sound) {
+          quizBild.innerHTML = '<div style="font-size:64px;">🎧</div>';
+          quizSoundBtn.style.display = 'inline-flex';
+          quizSoundBtn.disabled = false;
+          quizSoundBtn.textContent = '🔊 Sound abspielen (' + SOUND_MAX + 'x übrig)';
+        } else {
+          quizBild.innerHTML = '<img src="/static/' + frage.bild + '" alt="Signal" style="max-width:260px; max-height:180px;">';
+          quizSoundBtn.style.display = 'none';
+        }
+        quizFrage.textContent = frage.frage;
+
+        quizOptionen.innerHTML = '';
+        frage.optionen.forEach(function (option) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'signal-option-btn';
+          btn.textContent = option;
+          btn.addEventListener('click', function () { beantworten(btn, option, frage.richtig); });
+          quizOptionen.appendChild(btn);
+        });
+      }
+
+      function beantworten(button, gewaehlt, richtig) {
+        if (state.gesperrt) { return; }
+        state.gesperrt = true;
+
+        quizOptionen.querySelectorAll('.signal-option-btn').forEach(function (btn) {
+          btn.disabled = true;
+          if (btn.textContent === richtig) { btn.classList.add('signal-option-correct'); }
+          else if (btn === button) { btn.classList.add('signal-option-wrong'); }
+        });
+
+        if (gewaehlt === richtig) {
+          state.punkte += PUNKTE_PRO_FRAGE;
+          state.richtigCount += 1;
+          quizFeedback.textContent = 'Richtig! +' + PUNKTE_PRO_FRAGE + ' Punkte';
+          quizFeedback.className = 'signal-quiz-feedback signal-quiz-feedback--richtig';
+        } else {
+          quizFeedback.textContent = 'Leider falsch - richtig wäre: ' + richtig;
+          quizFeedback.className = 'signal-quiz-feedback signal-quiz-feedback--falsch';
+        }
+
+        setTimeout(function () {
+          state.index += 1;
+          if (state.index >= state.fragen.length) { zeigeErgebnis(); } else { zeigeFrage(); }
+        }, 1600);
+      }
+
+      function zeigeErgebnis() {
+        screenQuiz.style.display = 'none';
+        screenErgebnis.style.display = 'block';
+        document.getElementById('ergebnis-punkte').textContent = state.punkte;
+        document.getElementById('ergebnis-details').textContent =
+          state.richtigCount + ' von ' + state.fragen.length + ' Fragen richtig beantwortet.';
+      }
+    })();
+  </script>
+{% endblock %}
+```[cite: 6, 14]
