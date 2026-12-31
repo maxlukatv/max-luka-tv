@@ -27,7 +27,7 @@
   <header class="rail-header" aria-label="Seitennavigation">
     <div class="rail-topbar">
       <a class="rail-brand" href="{{ url_for('index') }}">
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Max-Luka TV Logo" class="rail-logo">
+        <img src="{{ url_for('static', filename='img/apple-touch-icon.png') }}" alt="Max-Luka TV Logo" class="rail-logo">
         <span class="rail-title">Max-Luka TV</span>
         <span class="rail-sub">Offizielle Webseite</span>
       </a>
@@ -48,7 +48,7 @@
         id="railTrack"
         style="--rail-img: url('{{ url_for('static', filename='img/schiene_2.png') }}'); --wagon-img: url('{{ url_for('static', filename='img/wagen_2.png') }}');"
       >
-        <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug nach links/rechts fahren">
+        <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug fahren lassen">
           <img src="{{ url_for('static', filename='img/dampflok_2.png') }}" alt="Dampflokomotive">
         </button>
 
@@ -87,19 +87,38 @@
   <script>
     (() => {
       const wrap = document.querySelector(".rail-track-wrap");
+      const track = document.getElementById("railTrack");
       const loco = document.getElementById("railLocoBtn");
-      if (!wrap || !loco) return;
+      if (!wrap || !track || !loco) return;
 
+      let pos = 0;
       let dir = 1;
+
       loco.addEventListener("click", () => {
         const maxScroll = wrap.scrollWidth - wrap.clientWidth;
-        if (maxScroll <= 8) return;
+        const availableTravel = Math.max(0, wrap.clientWidth - track.scrollWidth - 24);
 
-        const step = Math.max(180, Math.round(wrap.clientWidth * 0.55));
-        if (wrap.scrollLeft >= maxScroll - 8) dir = -1;
-        if (wrap.scrollLeft <= 8) dir = 1;
+        if (maxScroll > 8) {
+          const step = Math.max(180, Math.round(wrap.clientWidth * 0.55));
+          if (wrap.scrollLeft >= maxScroll - 8) dir = -1;
+          if (wrap.scrollLeft <= 8) dir = 1;
+          wrap.scrollBy({ left: step * dir, behavior: "smooth" });
+          return;
+        }
 
-        wrap.scrollBy({ left: step * dir, behavior: "smooth" });
+        const travelLimit = availableTravel > 40 ? availableTravel : 140;
+        pos += dir * Math.min(120, Math.max(60, Math.round(travelLimit * 0.5)));
+
+        if (pos >= travelLimit) {
+          pos = travelLimit;
+          dir = -1;
+        } else if (pos <= 0) {
+          pos = 0;
+          dir = 1;
+        }
+
+        track.style.transform = `translateX(${pos}px)`;
+        loco.classList.toggle("is-reverse", dir === -1);
       });
     })();
   </script>
