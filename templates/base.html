@@ -31,7 +31,7 @@
           src="{{ url_for('static', filename='img/apple-touch-icon.png') }}?v=20261231"
           alt="Max-Luka TV Logo"
           class="rail-logo"
-          onerror="this.onerror=null; this.dataset.failed='1'; console.error('Logo 404:', this.src);"
+          onerror="this.onerror=null; this.dataset.failed='1';"
         >
         <span class="rail-title">Max-Luka TV</span>
         <span class="rail-sub">Offizielle Webseite</span>
@@ -53,13 +53,14 @@
         id="railTrack"
         style="--rail-img: url('{{ url_for('static', filename='img/schiene_2.png') }}'); --wagon-img: url('{{ url_for('static', filename='img/wagen_2.png') }}');"
       >
-        <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug mit Maus oder Finger ziehen">
+        <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug über die ganze Strecke ziehen">
           <img src="{{ url_for('static', filename='img/dampflok_2.png') }}" alt="Dampflokomotive" draggable="false">
         </button>
 
         <a class="rail-wagon" href="{{ url_for('index') }}#latest-videos"><span>Videos</span></a>
         <a class="rail-wagon" href="{{ url_for('index') }}#latest-shorts"><span>Shorts</span></a>
         <a class="rail-wagon" href="{{ url_for('index') }}#playlists"><span>Playlist</span></a>
+        <a class="rail-wagon" href="{{ url_for('index') }}#einsendung"><span>Einsendung</span></a>
         <a class="rail-wagon" href="{{ url_for('event') }}"><span>Event</span></a>
         <a class="rail-wagon" href="{{ url_for('schiene_und_weiche') }}"><span>Schiene und Weiche</span></a>
         <a class="rail-wagon" href="{{ url_for('signale_lernen') }}"><span>Signale lernen</span></a>
@@ -99,22 +100,27 @@
       let dragging = false;
       let moved = false;
       let startX = 0;
-      let startScroll = 0;
       let startPos = 0;
       let currentPos = 0;
 
-      // Lok soll nie gespiegelt werden
       loco.classList.remove("is-reverse");
       loco.querySelectorAll("img").forEach((img) => {
         img.draggable = false;
         img.style.transform = "none";
       });
 
+      function getBounds() {
+        const wrapWidth = wrap.clientWidth;
+        const trackWidth = track.scrollWidth;
+        const minPos = Math.min(0, wrapWidth - trackWidth - 48);
+        const maxPos = Math.max(240, wrapWidth - 140);
+        return { minPos, maxPos };
+      }
+
       loco.addEventListener("pointerdown", (e) => {
         dragging = true;
         moved = false;
         startX = e.clientX;
-        startScroll = wrap.scrollLeft;
         startPos = currentPos;
         track.style.transition = "none";
         loco.setPointerCapture(e.pointerId);
@@ -125,14 +131,9 @@
         const dx = e.clientX - startX;
         if (Math.abs(dx) > 4) moved = true;
 
-        const maxScroll = wrap.scrollWidth - wrap.clientWidth;
-        if (maxScroll > 8) {
-          wrap.scrollLeft = startScroll - dx;
-        } else {
-          const maxPos = Math.max(180, wrap.clientWidth - track.scrollWidth - 24);
-          currentPos = Math.max(0, Math.min(maxPos, startPos + dx));
-          track.style.transform = `translateX(${currentPos}px)`;
-        }
+        const { minPos, maxPos } = getBounds();
+        currentPos = Math.max(minPos, Math.min(maxPos, startPos + dx));
+        track.style.transform = `translateX(${currentPos}px)`;
       });
 
       function endDrag(e) {
@@ -145,7 +146,6 @@
       loco.addEventListener("pointerup", endDrag);
       loco.addEventListener("pointercancel", endDrag);
 
-      // Verhindert unbeabsichtigtes Click-Verhalten nach dem Wischen
       loco.addEventListener("click", (e) => {
         if (moved) {
           e.preventDefault();
