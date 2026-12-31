@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const items = document.querySelectorAll(".video-card, .link-card, .news-card");
 
   if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-    items.forEach((el) => el.style.opacity = 1);
+    items.forEach((el) => { el.style.opacity = 1; });
     return;
   }
 
@@ -32,8 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Hell-/Dunkelmodus-Kettchen: Klick "zieht" das Kettchen und schaltet das
 // Farbschema um. Die Wahl wird gespeichert, damit sie auf jeder Unterseite
-// erhalten bleibt (das Umschalten selbst ist nur auf der Startseite
-// möglich, aber der gewählte Modus gilt für die ganze Webseite).
+// erhalten bleibt.
 document.addEventListener("DOMContentLoaded", () => {
   const toggle = document.querySelector(".theme-pull");
   if (!toggle) return;
@@ -47,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateKnob() {
     const dark = isDarkActive();
-    knob.textContent = dark ? "🌙" : "☀️";
+    if (knob) knob.textContent = dark ? "🌙" : "☀️";
     toggle.setAttribute(
       "aria-label",
       dark ? "Zu Hellmodus wechseln" : "Zu Dunkelmodus wechseln"
@@ -68,5 +67,46 @@ document.addEventListener("DOMContentLoaded", () => {
       try { localStorage.setItem("mltv-theme", "dark"); } catch (e) {}
     }
     updateKnob();
+  });
+});
+
+// Dampflok-Navigation: fährt bei Klick vor und am Gleisende wieder zurück
+document.addEventListener("DOMContentLoaded", () => {
+  const wrap = document.querySelector(".rail-track-wrap");
+  const track = document.getElementById("railTrack");
+  const loco = document.getElementById("railLocoBtn");
+  if (!wrap || !track || !loco) return;
+
+  let offset = 0;
+  let direction = 1;
+
+  loco.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+    if (maxScroll > 8) {
+      const step = Math.max(180, Math.round(wrap.clientWidth * 0.55));
+      if (wrap.scrollLeft >= maxScroll - 8) direction = -1;
+      if (wrap.scrollLeft <= 8) direction = 1;
+      wrap.scrollBy({ left: step * direction, behavior: "smooth" });
+      loco.classList.toggle("is-reverse", direction === -1);
+      return;
+    }
+
+    // Genug Spielraum auf Desktop, damit man die Bewegung klar sieht
+    const freeSpace = wrap.clientWidth - track.scrollWidth - 28;
+    const maxOffset = Math.max(140, freeSpace);
+
+    offset += direction * 110;
+    if (offset >= maxOffset) {
+      offset = maxOffset;
+      direction = -1;
+    } else if (offset <= 0) {
+      offset = 0;
+      direction = 1;
+    }
+
+    track.style.transform = `translateX(${offset}px)`;
+    loco.classList.toggle("is-reverse", direction === -1);
   });
 });
