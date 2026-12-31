@@ -10,6 +10,14 @@ import signale_daten
 
 app = Flask(__name__)
 
+
+@app.context_processor
+def inject_globals():
+    current_year = datetime.now().year
+    copyright_year = "2026" if current_year <= 2026 else f"2026–{current_year}"
+    return {"copyright_year": copyright_year}
+
+
 # ---------------------------------------------------------------------------
 # HIER PASST DU DEINE DATEN AN
 # ---------------------------------------------------------------------------
@@ -132,6 +140,7 @@ def get_news_items():
     all_items = list(NEWS_ITEMS) + auto_items
     all_items.sort(key=lambda item: _parse_de_date(item["date"]), reverse=True)
     return all_items[:AUTO_NEWS_COUNT]
+
 
 # Ziel-Marke für die Abonnenten-Fortschrittsanzeige
 SUBSCRIBER_GOAL = 5000
