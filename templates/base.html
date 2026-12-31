@@ -15,7 +15,7 @@
   <link rel="alternate icon" href="{{ url_for('static', filename='img/favicon.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}{{ channel.name }}{% endblock %}</title>
+  <title>{% block title %}{{ channel.name if channel is defined else 'Max-Luka TV' }}{% endblock %}</title>
   {% block meta %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
 
   <header class="rail-header" aria-label="Seitennavigation">
     <div class="rail-topbar">
-      <a class="rail-brand" href="/">
+      <a class="rail-brand" href="{{ url_for('index') }}">
         <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Max-Luka TV Logo" class="rail-logo">
         <span class="rail-title">Max-Luka TV</span>
         <span class="rail-sub">Offizielle Webseite</span>
@@ -48,12 +48,12 @@
           <img src="{{ url_for('static', filename='img/dampflok.png') }}" alt="Dampflokomotive">
         </button>
 
-        <a class="rail-wagon" href="/#videos"><span>Videos</span></a>
-        <a class="rail-wagon" href="/#shorts"><span>Shorts</span></a>
-        <a class="rail-wagon" href="/#playlists"><span>Playlists</span></a>
-        <a class="rail-wagon" href="/#events"><span>Events</span></a>
-        <a class="rail-wagon" href="/signale"><span>Signale</span></a>
-        <a class="rail-wagon" href="/community"><span>Community</span></a>
+        <a class="rail-wagon" href="{{ url_for('index') }}#latest-videos"><span>Videos</span></a>
+        <a class="rail-wagon" href="{{ url_for('index') }}#latest-shorts"><span>Shorts</span></a>
+        <a class="rail-wagon" href="{{ url_for('index') }}#playlists"><span>Playlist</span></a>
+        <a class="rail-wagon" href="{{ url_for('event') }}"><span>Event</span></a>
+        <a class="rail-wagon" href="{{ url_for('schiene_und_weiche') }}"><span>Schiene und Weiche</span></a>
+        <a class="rail-wagon" href="{{ url_for('signale_lernen') }}"><span>Signale lernen</span></a>
       </div>
     </nav>
   </header>
