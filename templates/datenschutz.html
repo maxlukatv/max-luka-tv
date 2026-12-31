@@ -1,43 +1,141 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Datenschutzerklärung</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('mltv-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="alternate icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datenschutzerklärung – {{ channel.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <main style="max-width: 800px; margin: 40px auto; padding: 20px;">
-        <h1>Datenschutzerklärung</h1>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="/#top" class="logo">
+        {% if channel_avatar %}
+        <img class="logo-avatar" src="{{ channel_avatar }}" alt="{{ channel.name }}">
+        {% else %}
+        <span class="logo-mark">MLTV</span>
+        {% endif %}
+        <span class="logo-text">{{ channel.name }}</span>
+      </a>
+      <div class="header-badges">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          LIVE
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <button type="button" class="theme-pull" aria-label="Zu Dunkelmodus wechseln">
+    <span class="theme-pull-cord"></span>
+    <span class="theme-pull-knob">☀️</span>
+  </button>
+
+  <nav class="quicknav" aria-label="Schnellzugriff">
+    <div class="wrap quicknav-inner">
+      {% for item in nav_items %}
+      <a class="quicknav-link" href="{{ item.href }}">{{ item.label }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <div class="hazard-stripe" aria-hidden="true"></div>
+
+  <main id="top">
+    <section class="section">
+      <div class="wrap" style="max-width: 800px;">
+        <p class="eyebrow">Rechtliches</p>
+        <h1 class="section-title">Datenschutzerklärung</h1>
 
         <h2>1. Allgemeine Hinweise</h2>
-        <p>Der Schutz deiner persönlichen Daten ist mir wichtig. Diese Website wird rein privat betrieben. Personenbezogene Daten werden nur im technisch notwendigen Umfang erhoben.</p>
-
-        <h2>2. Verantwortlicher für die Datenverarbeitung</h2>
-        <p>
-            Max-Luka Schulze<br>
-            E-Mail: schieneundweiche9@gmail.com
+        <p class="about-text">
+          Der Schutz deiner persönlichen Daten ist mir wichtig. Diese Website wird rein privat betrieben.
+          Es werden keine Tracking-Tools, keine Analyse-Cookies und keine Werbenetzwerke eingesetzt.
+          Personenbezogene Daten werden nur im technisch notwendigen Umfang verarbeitet.
         </p>
 
-        <h2>3. Datenerfassung auf dieser Website (Server-Logfiles)</h2>
-        <p>Beim Aufrufen dieser Website speichert der Webserver automatisch Informationen in sogenannten Server-Logfiles. Dazu gehören unter anderem:</p>
-        <ul>
-            <li>Verwendeter Webbrowser und Betriebssystem</li>
-            <li>Uhrzeit der Serveranfrage</li>
-            <li>IP-Adresse des zugreifenden Rechners</li>
+        <h2 style="margin-top: 24px;">2. Verantwortlicher für die Datenverarbeitung</h2>
+        <p class="about-text">
+          Max-Luka Schulze<br>
+          E-Mail: <a href="mailto:schieneundweiche9@gmail.com" style="color: var(--accent-2); font-weight: 600;">schieneundweiche9@gmail.com</a>
+        </p>
+
+        <h2 style="margin-top: 24px;">3. Hosting und Domain</h2>
+        <p class="about-text">
+          Diese Website wird auf der Plattform <strong>Render</strong> (Render Services, Inc.) gehostet.
+          Die Domain-Verwaltung erfolgt über <strong>IONOS</strong> (IONOS SE).
+          Beim Aufrufen der Website verarbeiten die jeweiligen Server automatisch technische Zugriffsdaten
+          (sogenannte Server-Logfiles), um die Auslieferung und Sicherheit der Website zu gewährleisten.
+        </p>
+
+        <h2 style="margin-top: 24px;">4. Server-Logfiles</h2>
+        <p class="about-text">Dazu gehören unter anderem:</p>
+        <ul class="einsendung-list">
+          <li>Verwendeter Webbrowser und Betriebssystem</li>
+          <li>Referrer-URL (zuvor besuchte Seite)</li>
+          <li>Uhrzeit der Serveranfrage</li>
+          <li>IP-Adresse des zugreifenden Rechners</li>
         </ul>
-        <p>Diese Daten dienen lediglich der technischen Funktion und Sicherheit der Website und werden nicht mit anderen Datenquellen zusammengeführt.</p>
-
-        <h2>4. Kontakt per E-Mail</h2>
-        <p>Wenn du mich per E-Mail kontaktierst, werden deine übermittelten Daten ausschließlich zur Bearbeitung der Anfrage verwendet und nicht an Dritte weitergegeben.</p>
-
-        <p style="margin-top: 30px;">
-            <a href="{{ url_for('index') }}">Zurück zur Startseite</a>
+        <p class="about-text">
+          Diese Daten dienen ausschließlich der technischen Funktion und Sicherheit der Website
+          und werden von mir nicht mit anderen Datenquellen zusammengeführt.
         </p>
-    </main>
 
-<footer class="site-footer">
+        <h2 style="margin-top: 24px;">5. Cookies und lokaler Speicher (LocalStorage)</h2>
+        <p class="about-text">
+          Diese Website setzt keine Tracking-Cookies ein. Lediglich deine Auswahl für den
+          Hell-/Dunkelmodus (<code>mltv-theme</code>) wird lokal im Browser gespeichert (<code>localStorage</code>),
+          damit die Darstellung beim nächsten Besuch erhalten bleibt. Diese Information verlässt deinen Browser nicht.
+        </p>
+
+        <h2 style="margin-top: 24px;">6. Externe Schriftarten (Google Fonts)</h2>
+        <p class="about-text">
+          Zur einheitlichen Darstellung nutzt diese Website aktuell Schriftarten von Google Fonts
+          (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>). Beim Laden der Seiten
+          stellt dein Browser eine Verbindung zu Google-Servern her, wodurch technisch bedingt deine IP-Adresse
+          an Google übermittelt werden kann.
+        </p>
+
+        <h2 style="margin-top: 24px;">7. YouTube, Instagram, WhatsApp &amp; Google Formulare</h2>
+        <p class="about-text">
+          Die Website ruft über die YouTube Data API öffentlich verfügbare Kanal- und Video-Informationen
+          (z. B. Titel, Thumbnails, Aufrufzahlen) serverseitig ab. Wenn du auf Links zu YouTube, Instagram,
+          der WhatsApp-Community oder dem Google-Formular für Video-Einsendungen klickst, verlässt du diese Website;
+          ab diesem Moment gelten die Datenschutzbestimmungen der jeweiligen Anbieter.
+        </p>
+
+        <h2 style="margin-top: 24px;">8. Kontakt per E-Mail</h2>
+        <p class="about-text">
+          Wenn du mich per E-Mail kontaktierst, werden deine übermittelten Daten ausschließlich zur Bearbeitung
+          der Anfrage verwendet und nicht an Dritte weitergegeben.
+        </p>
+
+        <p style="margin-top: 32px;">
+          <a href="{{ url_for('index') }}" class="btn btn-ghost">← Zurück zur Startseite</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>{{ channel.name if channel is defined else 'Max-Luka TV' }} © {{ copyright_year }}</span>
+      <span>{{ channel.name }} © {{ copyright_year }}</span>
       <span class="footer-sep">·</span>
       <span>Erstellt mit Python &amp; Flask &amp; AI</span>
       <span class="footer-sep">·</span>
@@ -47,5 +145,6 @@
     </div>
   </footer>
 
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
