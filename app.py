@@ -613,16 +613,20 @@ def datenschutz():
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return (
-        render_template(
-            "404.html",
-            channel=CHANNEL,
-            links=LINKS,
-            nav_items=NAV_ITEMS,
-            channel_avatar=_get_channel_avatar_safe(),
-        ),
-        404,
-    )
+    try:
+        return (
+            render_template(
+                "404.html",
+                channel=CHANNEL,
+                links=LINKS,
+                nav_items=NAV_ITEMS,
+                channel_avatar=_get_channel_avatar_safe(),
+            ),
+            404,
+        )
+    except Exception as render_err:
+        print("404-TEMPLATE-FEHLER:", repr(render_err))
+        return "404 – Seite nicht gefunden", 404
 
 
 if __name__ == "__main__":
