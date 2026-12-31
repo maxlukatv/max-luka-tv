@@ -43,9 +43,13 @@
     </div>
 
     <nav class="rail-track-wrap" aria-label="Schnellzugriff">
-      <div class="rail-track" id="railTrack" style="--rail-img: url('{{ url_for('static', filename='img/schiene.png') }}');">
+      <div
+        class="rail-track"
+        id="railTrack"
+        style="--rail-img: url('{{ url_for('static', filename='img/schiene_2.png') }}'); --wagon-img: url('{{ url_for('static', filename='img/wagen_2.png') }}');"
+      >
         <button type="button" class="rail-loco" id="railLocoBtn" aria-label="Zug nach links/rechts fahren">
-          <img src="{{ url_for('static', filename='img/dampflok.png') }}" alt="Dampflokomotive">
+          <img src="{{ url_for('static', filename='img/dampflok_2.png') }}" alt="Dampflokomotive">
         </button>
 
         <a class="rail-wagon" href="{{ url_for('index') }}#latest-videos"><span>Videos</span></a>
