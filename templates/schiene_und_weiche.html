@@ -172,9 +172,9 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="site-footer">
+ <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>{{ community.name }} © 2026</span>
+      <span>{{ channel.name if channel is defined else 'Max-Luka TV' }} © {{ copyright_year }}</span>
       <span class="footer-sep">·</span>
       <span>Erstellt mit Python &amp; Flask &amp; AI</span>
       <span class="footer-sep">·</span>
