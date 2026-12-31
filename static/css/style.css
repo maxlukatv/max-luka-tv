@@ -73,7 +73,9 @@ body,
   transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
 html {
   scroll-behavior: smooth;
@@ -81,7 +83,11 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 body {
@@ -332,8 +338,8 @@ a {
   background-color: var(--surface);
   background-image: var(--rail-img);
   background-repeat: repeat-x;
-  background-position: left center;
-  background-size: auto 54px;
+  background-position: left bottom;
+  background-size: auto 28px;
   border-top: 1px solid var(--border);
 }
 
@@ -343,10 +349,10 @@ a {
 
 .rail-track {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 8px;
   min-width: 100%;
-  padding: 4px 14px;
+  padding: 6px 14px 4px;
 }
 
 .rail-loco {
@@ -360,9 +366,9 @@ a {
 }
 
 .rail-loco img {
-  height: 46px;
+  height: 54px;
   width: auto;
-  aspect-ratio: 3.35 / 1;
+  aspect-ratio: 3.6 / 1;
   object-fit: contain;
   display: block;
 }
@@ -370,18 +376,20 @@ a {
 .rail-wagon {
   flex: 0 0 auto;
   position: relative;
-  height: 42px;
-  aspect-ratio: 3.9 / 1;
+  height: 50px;
+  min-width: 156px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: url("/static/img/wagen.png") center / 100% 100% no-repeat;
+  background: var(--wagon-img, url("/static/img/wagen_2.png")) center / 100% 100% no-repeat;
   color: #ffffff;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   transition: transform 0.15s ease;
 }
 
