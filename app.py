@@ -5,8 +5,8 @@ from datetime import datetime
 from functools import wraps
 from urllib.parse import urlparse
 
-import psycopg2
-from psycopg2.extras import RealDictCursor
+import psycopg
+from psycopg.rows import dict_row
 import requests
 from flask import (
     Flask,
@@ -52,7 +52,7 @@ def inject_globals():
 def get_db():
     if not DATABASE_URL:
         raise RuntimeError("DATABASE_URL ist nicht gesetzt.")
-    return psycopg2.connect(DATABASE_URL, sslmode="require")
+    return psycopg.connect(DATABASE_URL, sslmode="require", row_factory=dict_row)
 
 
 def init_db():
@@ -501,7 +501,7 @@ def register():
             pw_hash = generate_password_hash(password)
             try:
                 with get_db() as conn:
-                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                    with conn.cursor() as cur:
                         cur.execute(
                             """
                             INSERT INTO users (email, username, password_hash)
@@ -517,7 +517,7 @@ def register():
                 session["user_id"] = user["id"]
                 session["username"] = user["username"]
                 return redirect(url_for("profil"))
-            except psycopg2.errors.UniqueViolation:
+            except psycopg.errors.UniqueViolation:
                 error = "Benutzername oder E-Mail ist bereits vergeben."
             except Exception as e:
                 print("REGISTER-FEHLER:", repr(e))
@@ -550,7 +550,7 @@ def login():
         else:
             try:
                 with get_db() as conn:
-                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                    with conn.cursor() as cur:
                         cur.execute(
                             "SELECT id, username, password_hash FROM users WHERE LOWER(username) = LOWER(%s);",
                             (username,),
@@ -596,7 +596,7 @@ def profil():
     user = None
     try:
         with get_db() as conn:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            with conn.cursor() as cur:
                 cur.execute(
                     "SELECT id, username, email, created_at FROM users WHERE id = %s;",
                     (session["user_id"],),
