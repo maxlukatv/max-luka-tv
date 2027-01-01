@@ -37,11 +37,6 @@
           </a>
           {% endif %}
           <a href="#links" class="btn btn-ghost">Alle Kanäle</a>
-          {% if current_username %}
-          <a href="{{ url_for('profil') }}" class="btn btn-ghost">Profil ({{ current_username }})</a>
-          {% else %}
-          <button type="button" id="openAuthModal" class="btn btn-ghost">Anmelden / Registrieren</button>
-          {% endif %}
         </div>
       </div>
       <div class="hero-avatar-wrap">
@@ -54,82 +49,6 @@
         {% endif %}
       </div>
     </section>
-
-    {% if not current_username %}
-    <dialog id="authModal" class="auth-dialog" style="padding:1.5rem;border-radius:12px;max-width:380px;width:92%;">
-      <form method="post" action="{{ url_for('login') }}" id="modalLoginForm">
-        <input type="hidden" name="next" value="{{ url_for('profil') }}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
-          <h2 style="margin:0;">Anmelden</h2>
-          <button type="button" id="closeAuthModal" aria-label="Fenster schließen">✕</button>
-        </div>
-        <p id="modalAuthError" style="color:#b91c1c;display:none;margin:0 0 12px;"></p>
-        <div style="margin-bottom:12px;">
-          <label for="modalUsername">Benutzername</label><br>
-          <input id="modalUsername" type="text" name="username" required autocomplete="username" style="width:100%;padding:8px;box-sizing:border-box;">
-        </div>
-        <div style="margin-bottom:14px;">
-          <label for="modalPassword">Passwort</label><br>
-          <input id="modalPassword" type="password" name="password" required autocomplete="current-password" style="width:100%;padding:8px;box-sizing:border-box;">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Anmelden</button>
-        <p style="margin:14px 0 0;font-size:0.95rem;text-align:center;">
-          Noch kein Account? <a href="{{ url_for('register') }}">Hier Registrieren</a>
-        </p>
-      </form>
-    </dialog>
-
-    <script>
-      (function () {
-        const dlg = document.getElementById("authModal");
-        const openBtn = document.getElementById("openAuthModal");
-        const closeBtn = document.getElementById("closeAuthModal");
-        const form = document.getElementById("modalLoginForm");
-        const errBox = document.getElementById("modalAuthError");
-
-        openBtn?.addEventListener("click", () => {
-          if (errBox) {
-            errBox.textContent = "";
-            errBox.style.display = "none";
-          }
-          if (typeof dlg?.showModal === "function") {
-            dlg.showModal();
-          } else {
-            window.location.href = "{{ url_for('login') }}";
-          }
-        });
-
-        closeBtn?.addEventListener("click", () => dlg?.close());
-
-        dlg?.addEventListener("click", (e) => {
-          if (e.target === dlg) dlg.close();
-        });
-
-        form?.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          if (errBox) {
-            errBox.style.display = "none";
-          }
-          try {
-            const res = await fetch(form.action, {
-              method: "POST",
-              body: new FormData(form),
-              headers: { "X-Requested-With": "fetch" }
-            });
-            const data = await res.json();
-            if (res.ok && data.ok) {
-              window.location.href = data.redirect || "{{ url_for('profil') }}";
-            } else if (errBox) {
-              errBox.textContent = data.error || "Benutzername oder Passwort ist falsch.";
-              errBox.style.display = "block";
-            }
-          } catch (_) {
-            form.submit();
-          }
-        });
-      })();
-    </script>
-    {% endif %}
 
     <section class="section stats" id="stats">
       <div class="wrap">
