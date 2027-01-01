@@ -2,33 +2,115 @@ import os
 import re
 import time
 from datetime import datetime
+from functools import wraps
+from urllib.parse import urlparse
 
+import psycopg2
+from psycopg2.extras import RealDictCursor
 import requests
-from flask import Flask, render_template, jsonify
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import signale_daten
 
 app = Flask(__name__)
 
+# Session- & Cookie-Sicherheit für Login/Accounts
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(
+        os.environ.get("RENDER") or os.environ.get("DATABASE_URL")
+    ),
+)
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
 
 @app.context_processor
 def inject_globals():
-    return {"copyright_year": str(datetime.now().year)}
+    return {
+        "copyright_year": str(datetime.now().year),
+        "current_user_id": session.get("user_id"),
+        "current_username": session.get("username"),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Datenbank (Supabase PostgreSQL) & Auth-Helfer
+# ---------------------------------------------------------------------------
+
+def get_db():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL ist nicht gesetzt.")
+    return psycopg2.connect(DATABASE_URL, sslmode="require")
+
+
+def init_db():
+    if not DATABASE_URL:
+        return
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    username TEXT UNIQUE NOT NULL,
+                    email TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                """
+            )
+        conn.commit()
+
+
+@app.before_request
+def ensure_tables():
+    if not getattr(app, "_db_initialized", False) and DATABASE_URL:
+        try:
+            init_db()
+            app._db_initialized = True
+        except Exception as e:
+            print("DB-INIT-FEHLER:", repr(e))
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def _safe_next_url(next_url):
+    if not next_url:
+        return url_for("profil")
+    parsed = urlparse(next_url)
+    if parsed.scheme == "" and parsed.netloc == "" and next_url.startswith("/"):
+        return next_url
+    return url_for("profil")
 
 
 # ---------------------------------------------------------------------------
 # HIER PASST DU DEINE DATEN AN
 # ---------------------------------------------------------------------------
 
-# Deine YouTube-Kanal-ID (für @max-lukatv bereits eingetragen).
-# Falls du sie für einen anderen Kanal brauchst: Kanal öffnen -> Rechtsklick
-# -> "Seitenquelltext anzeigen" -> nach "channelId" suchen.
 CHANNEL_ID = "UCsPV0AoF_XE0paQPl85l8Bg"
-
-# Deinen kostenlosen YouTube-API-Key hier eintragen (siehe README, Abschnitt
-# "YouTube API-Key einrichten"). Alternativ als Umgebungsvariable setzen:
-# Windows PowerShell:  $env:YOUTUBE_API_KEY = "dein-key"
-YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "AIzaSyDEe8XyC8sSW23MJIWOiQnC3I7GsA-FKmo")
+YOUTUBE_API_KEY = os.environ.get(
+    "YOUTUBE_API_KEY", "AIzaSyDEe8XyC8sSW23MJIWOiQnC3I7GsA-FKmo"
+)
 
 CHANNEL = {
     "name": "Max-Luka TV",
@@ -74,17 +156,10 @@ LINKS = [
     },
 ]
 
-# Events. Leer lassen, wenn gerade nichts geplant ist - die Seite zeigt dann
-# automatisch einen freundlichen "aktuell keine Events"-Hinweis an.
 EVENTS = []
-
-# Ziel-Marke für die Abonnenten-Fortschrittsanzeige
 SUBSCRIBER_GOAL = 5000
-
-# Link zu deinem Google Formular für Video-Einsendungen.
 EINSENDUNG_FORM_URL = "https://forms.gle/Y6D38VwWpqJV5RW97"
 
-# Schnellzugriff-Navigation oben (OHNE Impressum und Datenschutz)
 NAV_ITEMS = [
     {"label": "Videos", "href": "/#latest-videos"},
     {"label": "Shorts", "href": "/#latest-shorts"},
@@ -116,26 +191,11 @@ SCHIENE_UND_WEICHE = {
 }
 
 SCHIENE_ANGEBOTE = [
-    {
-        "title": "Chatten & Austauschen",
-        "text": "Quatscht mit Gleichgesinnten über alles rund um Züge und Bahn.",
-    },
-    {
-        "title": "Zug-Fotos & Videos teilen",
-        "text": "Teilt eure eigenen Aufnahmen und schaut euch die der anderen an.",
-    },
-    {
-        "title": "Bahn-Störungen sofort",
-        "text": "Wir informieren euch schnell über aktuelle Störungen im Bahnverkehr.",
-    },
-    {
-        "title": "Sonderzug-Fahrpläne",
-        "text": "Infos zu Sonderzügen und ihren Fahrplänen aus erster Hand.",
-    },
-    {
-        "title": "Regelmäßige Events",
-        "text": "Von gemeinsamen Aktionen bis zu Community-Terminen ist immer was los.",
-    },
+    {"title": "Chatten & Austauschen", "text": "Quatscht mit Gleichgesinnten über alles rund um Züge und Bahn."},
+    {"title": "Zug-Fotos & Videos teilen", "text": "Teilt eure eigenen Aufnahmen und schaut euch die der anderen an."},
+    {"title": "Bahn-Störungen sofort", "text": "Wir informieren euch schnell über aktuelle Störungen im Bahnverkehr."},
+    {"title": "Sonderzug-Fahrpläne", "text": "Infos zu Sonderzügen und ihren Fahrplänen aus erster Hand."},
+    {"title": "Regelmäßige Events", "text": "Von gemeinsamen Aktionen bis zu Community-Terminen ist immer was los."},
 ]
 
 SCHIENE_ADMINS = [
@@ -146,54 +206,18 @@ SCHIENE_ADMINS = [
 ]
 
 SCHIENE_REGELN = [
-    {
-        "title": "Respekt und Höflichkeit",
-        "text": "Bitte behandle alle Mitglieder mit Respekt. Beleidige und diskriminiere niemanden.",
-    },
-    {
-        "title": "Themenbezogene Beiträge",
-        "text": "Schreibe bitte nur themenbezogene Beiträge in die jeweiligen Gruppen.",
-    },
-    {
-        "title": "Keine Werbung",
-        "text": "Bitte mache keine Werbung für Produkte, Dienstleistungen oder andere Gruppen/Communitys/Kanäle.",
-    },
-    {
-        "title": "Privatsphäre respektieren",
-        "text": "Teile bitte keine persönlichen Informationen von und über andere ohne deren Zustimmung.",
-    },
-    {
-        "title": "Keine Spam-Nachrichten",
-        "text": "Vermeide das Senden von Kettenbriefen, schicke nicht unnötig viele Sticker und übertreibe nicht mit Nachrichten.",
-    },
-    {
-        "title": "Kritik gegenüber Admins und Mitgliedern",
-        "text": "Wenn du Kritik übst, bleibe immer respektvoll und konstruktiv.",
-    },
-    {
-        "title": "Respektiere die Admins",
-        "text": "Widersetze dich nicht den Admins und diskutiere nicht mit ihnen.",
-    },
-    {
-        "title": "Keine illegalen Inhalte",
-        "text": "Sende bitte keine illegalen, obszönen oder unangemessenen Nachrichten.",
-    },
-    {
-        "title": "Nachrichten in den Chats",
-        "text": "Verwende bitte immer eine angemessene Sprache und beleidige keine Mitglieder.",
-    },
-    {
-        "title": "Probleme/Streitereien melden",
-        "text": "Bei Anregungen oder Streitereien melde dich bitte bei einem Admin. Melde uns auch Regelverstöße.",
-    },
-    {
-        "title": "Mitgliederlabel",
-        "text": "Bitte verwende keine bösen oder obszönen Inhalte - nutze am besten deinen Künstlernamen oder ein Kürzel.",
-    },
-    {
-        "title": "Chat-Sperrungen",
-        "text": "Bitte beachte Chatsperren und schreibe während einer aktiven Sperre nicht in andere Gruppen.",
-    },
+    {"title": "Respekt und Höflichkeit", "text": "Bitte behandle alle Mitglieder mit Respekt. Beleidige und diskriminiere niemanden."},
+    {"title": "Themenbezogene Beiträge", "text": "Schreibe bitte nur themenbezogene Beiträge in die jeweiligen Gruppen."},
+    {"title": "Keine Werbung", "text": "Bitte mache keine Werbung für Produkte, Dienstleistungen oder andere Gruppen/Communitys/Kanäle."},
+    {"title": "Privatsphäre respektieren", "text": "Teile bitte keine persönlichen Informationen von und über andere ohne deren Zustimmung."},
+    {"title": "Keine Spam-Nachrichten", "text": "Vermeide das Senden von Kettenbriefen, schicke nicht unnötig viele Sticker und übertreibe nicht mit Nachrichten."},
+    {"title": "Kritik gegenüber Admins und Mitgliedern", "text": "Wenn du Kritik übst, bleibe immer respektvoll und konstruktiv."},
+    {"title": "Respektiere die Admins", "text": "Widersetze dich nicht den Admins und diskutiere nicht mit ihnen."},
+    {"title": "Keine illegalen Inhalte", "text": "Sende bitte keine illegalen, obszönen oder unangemessenen Nachrichten."},
+    {"title": "Nachrichten in den Chats", "text": "Verwende bitte immer eine angemessene Sprache und beleidige keine Mitglieder."},
+    {"title": "Probleme/Streitereien melden", "text": "Bei Anregungen oder Streitereien melde dich bitte bei einem Admin. Melde uns auch Regelverstöße."},
+    {"title": "Mitgliederlabel", "text": "Bitte verwende keine bösen oder obszönen Inhalte - nutze am besten deinen Künstlernamen oder ein Kürzel."},
+    {"title": "Chat-Sperrungen", "text": "Bitte beachte Chatsperren und schreibe während einer aktiven Sperre nicht in andere Gruppen."},
 ]
 
 SCHIENE_STRAFEN_HINWEIS = (
@@ -233,9 +257,7 @@ def _api_key_configured():
 
 
 def _parse_iso8601_duration(duration):
-    match = re.match(
-        r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", duration or ""
-    )
+    match = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", duration or "")
     if not match:
         return 0
     hours, minutes, seconds = (int(x) if x else 0 for x in match.groups())
@@ -266,21 +288,14 @@ def _get_channel_info():
     snippet = item.get("snippet", {})
     stats = item.get("statistics", {})
     thumbnails = snippet.get("thumbnails", {})
-    thumb = (
-        thumbnails.get("high")
-        or thumbnails.get("medium")
-        or thumbnails.get("default")
-        or {}
-    )
+    thumb = thumbnails.get("high") or thumbnails.get("medium") or thumbnails.get("default") or {}
 
     info = {
         "uploads_playlist_id": item["contentDetails"]["relatedPlaylists"]["uploads"],
         "avatar": thumb.get("url", ""),
         "title": snippet.get("title", ""),
         "subscriber_count": (
-            None
-            if stats.get("hiddenSubscriberCount")
-            else int(stats.get("subscriberCount", 0))
+            None if stats.get("hiddenSubscriberCount") else int(stats.get("subscriberCount", 0))
         ),
     }
     _cache["channel_info"] = info
@@ -351,12 +366,7 @@ def _fetch_recent_videos_with_stats():
             vid = v["id"]
             snippet = v.get("snippet", {})
             thumbnails = snippet.get("thumbnails", {})
-            thumb = (
-                thumbnails.get("high")
-                or thumbnails.get("medium")
-                or thumbnails.get("default")
-                or {}
-            )
+            thumb = thumbnails.get("high") or thumbnails.get("medium") or thumbnails.get("default") or {}
             duration_seconds = _parse_iso8601_duration(
                 v.get("contentDetails", {}).get("duration")
             )
@@ -433,12 +443,7 @@ def get_playlists():
     for pl in resp.json().get("items", []):
         snippet = pl.get("snippet", {})
         thumbnails = snippet.get("thumbnails", {})
-        thumb = (
-            thumbnails.get("high")
-            or thumbnails.get("medium")
-            or thumbnails.get("default")
-            or {}
-        )
+        thumb = thumbnails.get("high") or thumbnails.get("medium") or thumbnails.get("default") or {}
         playlists.append(
             {
                 "id": pl["id"],
@@ -463,6 +468,159 @@ def _get_channel_avatar_safe():
         print("YOUTUBE-FEHLER (Avatar):", repr(e))
         return None
 
+
+# ---------------------------------------------------------------------------
+# Account-Routen (Registrieren, Login, Logout, Profil)
+# ---------------------------------------------------------------------------
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    error = None
+    email = ""
+    username = ""
+
+    if request.method == "POST":
+        email = (request.form.get("email") or "").strip().lower()
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        password_repeat = request.form.get("password_repeat") or ""
+
+        if not email or not username or not password:
+            error = "Bitte alle Felder ausfüllen."
+        elif "@" not in email or "." not in email.split("@")[-1]:
+            error = "Bitte eine gültige E-Mail-Adresse eingeben."
+        elif len(username) < 3 or len(username) > 30:
+            error = "Benutzername muss 3 bis 30 Zeichen lang sein."
+        elif len(password) < 8:
+            error = "Passwort muss mindestens 8 Zeichen lang sein."
+        elif password != password_repeat:
+            error = "Die Passwörter stimmen nicht überein."
+        elif not DATABASE_URL:
+            error = "Datenbank ist aktuell nicht verbunden."
+        else:
+            pw_hash = generate_password_hash(password)
+            try:
+                with get_db() as conn:
+                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO users (email, username, password_hash)
+                            VALUES (%s, %s, %s)
+                            RETURNING id, username;
+                            """,
+                            (email, username, pw_hash),
+                        )
+                        user = cur.fetchone()
+                    conn.commit()
+
+                session.clear()
+                session["user_id"] = user["id"]
+                session["username"] = user["username"]
+                return redirect(url_for("profil"))
+            except psycopg2.errors.UniqueViolation:
+                error = "Benutzername oder E-Mail ist bereits vergeben."
+            except Exception as e:
+                print("REGISTER-FEHLER:", repr(e))
+                error = "Registrierung fehlgeschlagen. Bitte später erneut versuchen."
+
+    return render_template(
+        "register.html",
+        channel=CHANNEL,
+        nav_items=NAV_ITEMS,
+        channel_avatar=_get_channel_avatar_safe(),
+        error=error,
+        email=email,
+        username=username,
+    )
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    is_fetch = request.headers.get("X-Requested-With") == "fetch"
+    next_url = _safe_next_url(request.form.get("next") or request.args.get("next"))
+    error = None
+    username = ""
+
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+
+        if not DATABASE_URL:
+            error = "Datenbank ist aktuell nicht verbunden."
+        else:
+            try:
+                with get_db() as conn:
+                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                        cur.execute(
+                            "SELECT id, username, password_hash FROM users WHERE LOWER(username) = LOWER(%s);",
+                            (username,),
+                        )
+                        user = cur.fetchone()
+
+                if not user or not check_password_hash(user["password_hash"], password):
+                    error = "Benutzername oder Passwort ist falsch."
+                else:
+                    session.clear()
+                    session["user_id"] = user["id"]
+                    session["username"] = user["username"]
+                    if is_fetch:
+                        return jsonify({"ok": True, "redirect": next_url})
+                    return redirect(next_url)
+            except Exception as e:
+                print("LOGIN-FEHLER:", repr(e))
+                error = "Anmeldung fehlgeschlagen. Bitte später erneut versuchen."
+
+        if is_fetch:
+            return jsonify({"ok": False, "error": error}), 401
+
+    return render_template(
+        "login.html",
+        channel=CHANNEL,
+        nav_items=NAV_ITEMS,
+        channel_avatar=_get_channel_avatar_safe(),
+        error=error,
+        username=username,
+        next_url=next_url,
+    )
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("index"))
+
+
+@app.route("/profil")
+@login_required
+def profil():
+    user = None
+    try:
+        with get_db() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT id, username, email, created_at FROM users WHERE id = %s;",
+                    (session["user_id"],),
+                )
+                user = cur.fetchone()
+    except Exception as e:
+        print("PROFIL-FEHLER:", repr(e))
+
+    if not user:
+        session.clear()
+        return redirect(url_for("login"))
+
+    return render_template(
+        "profil.html",
+        channel=CHANNEL,
+        nav_items=NAV_ITEMS,
+        channel_avatar=_get_channel_avatar_safe(),
+        user=user,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Bestehende Seiten
+# ---------------------------------------------------------------------------
 
 @app.route("/ping")
 def ping():
