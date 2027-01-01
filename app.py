@@ -1,7 +1,7 @@
 import os
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from urllib.parse import urlparse
 
@@ -34,6 +34,7 @@ app.config.update(
 )
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
+USERNAME_CHANGE_COOLDOWN_DAYS = 30
 
 
 @app.context_processor
@@ -67,7 +68,29 @@ def init_db():
                     username TEXT UNIQUE NOT NULL,
                     email TEXT UNIQUE NOT NULL,
                     password_hash TEXT NOT NULL,
+                    gender TEXT DEFAULT '',
+                    age INTEGER,
+                    private_note TEXT DEFAULT '',
+                    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+                    username_changed_at TIMESTAMPTZ,
                     created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                """
+            )
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS gender TEXT DEFAULT '';")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS age INTEGER;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS private_note TEXT DEFAULT '';")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE;")
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS username_changed_at TIMESTAMPTZ;")
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_saves (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    slot_name TEXT NOT NULL,
+                    score INTEGER NOT NULL DEFAULT 0,
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    UNIQUE (user_id, slot_name)
                 );
                 """
             )
@@ -101,6 +124,19 @@ def _safe_next_url(next_url):
     if parsed.scheme == "" and parsed.netloc == "" and next_url.startswith("/"):
         return next_url
     return url_for("profil")
+
+
+def _parse_age(raw_age):
+    val = (raw_age or "").strip()
+    if not val:
+        return None
+    try:
+        age = int(val)
+    except ValueError:
+        return None
+    if age < 10 or age > 120:
+        return None
+    return age
 
 
 # ---------------------------------------------------------------------------
@@ -470,31 +506,40 @@ def _get_channel_avatar_safe():
 
 
 # ---------------------------------------------------------------------------
-# Account-Routen (Registrieren, Login, Logout, Profil)
+# Account-Routen (Registrieren, Login, Logout, Profil, Spielstände, Löschen)
 # ---------------------------------------------------------------------------
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
     error = None
-    email = ""
-    username = ""
+    form_email = ""
+    form_username = ""
 
     if request.method == "POST":
-        email = (request.form.get("email") or "").strip().lower()
-        username = (request.form.get("username") or "").strip()
+        form_email = (request.form.get("email") or "").strip().lower()
+        form_username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
-        password_repeat = request.form.get("password_repeat") or ""
+        password_confirm = (
+            request.form.get("password_confirm")
+            or request.form.get("password_repeat")
+            or ""
+        )
+        gender = (request.form.get("gender") or "").strip()
+        age_raw = (request.form.get("age") or "").strip()
+        age = _parse_age(age_raw) if age_raw else None
 
-        if not email or not username or not password:
-            error = "Bitte alle Felder ausfüllen."
-        elif "@" not in email or "." not in email.split("@")[-1]:
+        if not form_email or not form_username or not password:
+            error = "Bitte alle Pflichtfelder ausfüllen."
+        elif "@" not in form_email or "." not in form_email.split("@")[-1]:
             error = "Bitte eine gültige E-Mail-Adresse eingeben."
-        elif len(username) < 3 or len(username) > 30:
+        elif len(form_username) < 3 or len(form_username) > 30:
             error = "Benutzername muss 3 bis 30 Zeichen lang sein."
         elif len(password) < 8:
             error = "Passwort muss mindestens 8 Zeichen lang sein."
-        elif password != password_repeat:
+        elif password != password_confirm:
             error = "Die Passwörter stimmen nicht überein."
+        elif age_raw and age is None:
+            error = "Bitte ein gültiges Alter zwischen 10 und 120 eingeben."
         elif not DATABASE_URL:
             error = "Datenbank ist aktuell nicht verbunden."
         else:
@@ -504,11 +549,11 @@ def register():
                     with conn.cursor() as cur:
                         cur.execute(
                             """
-                            INSERT INTO users (email, username, password_hash)
-                            VALUES (%s, %s, %s)
+                            INSERT INTO users (email, username, password_hash, gender, age)
+                            VALUES (%s, %s, %s, %s, %s)
                             RETURNING id, username;
                             """,
-                            (email, username, pw_hash),
+                            (form_email, form_username, pw_hash, gender, age),
                         )
                         user = cur.fetchone()
                     conn.commit()
@@ -529,8 +574,8 @@ def register():
         nav_items=NAV_ITEMS,
         channel_avatar=_get_channel_avatar_safe(),
         error=error,
-        email=email,
-        username=username,
+        form_email=form_email,
+        form_username=form_username,
     )
 
 
@@ -584,30 +629,154 @@ def login():
     )
 
 
-@app.route("/logout", methods=["POST"])
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
     session.clear()
     return redirect(url_for("index"))
 
 
-@app.route("/profil")
+@app.route("/profil", methods=["GET", "POST"])
 @login_required
 def profil():
     user = None
+    saves = []
+    message = None
+    error = None
+
     try:
         with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT id, username, email, created_at FROM users WHERE id = %s;",
+                    """
+                    SELECT id, username, email, password_hash, gender, age,
+                           private_note, is_admin, username_changed_at, created_at
+                    FROM users
+                    WHERE id = %s;
+                    """,
                     (session["user_id"],),
                 )
                 user = cur.fetchone()
+
+                if not user:
+                    session.clear()
+                    return redirect(url_for("login"))
+
+                if request.method == "POST":
+                    action = (request.form.get("action") or "update_profile").strip()
+
+                    if action == "update_profile":
+                        new_username = (request.form.get("username") or "").strip()
+                        gender = (request.form.get("gender") or "").strip()
+                        age_raw = (request.form.get("age") or "").strip()
+                        age = _parse_age(age_raw) if age_raw else None
+                        private_note = (request.form.get("private_note") or "").strip()[:200]
+
+                        if age_raw and age is None:
+                            error = "Bitte ein gültiges Alter zwischen 10 und 120 eingeben."
+                        elif new_username != user["username"]:
+                            if len(new_username) < 3 or len(new_username) > 30:
+                                error = "Benutzername muss 3 bis 30 Zeichen lang sein."
+                            else:
+                                now_utc = datetime.now(timezone.utc)
+                                last_change = user["username_changed_at"]
+                                if last_change is not None:
+                                    if last_change.tzinfo is None:
+                                        last_change = last_change.replace(tzinfo=timezone.utc)
+                                    elapsed = now_utc - last_change
+                                    cooldown = timedelta(days=USERNAME_CHANGE_COOLDOWN_DAYS)
+                                    if elapsed < cooldown:
+                                        remaining = max(1, (cooldown - elapsed).days)
+                                        error = (
+                                            f"Benutzername kann nur alle 30 Tage geändert werden. "
+                                            f"Nächste Änderung in {remaining} Tag(en) möglich."
+                                        )
+
+                                if not error:
+                                    try:
+                                        cur.execute(
+                                            """
+                                            UPDATE users
+                                            SET username = %s,
+                                                username_changed_at = %s,
+                                                gender = %s,
+                                                age = %s,
+                                                private_note = %s
+                                            WHERE id = %s;
+                                            """,
+                                            (new_username, now_utc, gender, age, private_note, user["id"]),
+                                        )
+                                        conn.commit()
+                                        session["username"] = new_username
+                                        message = "Profil und Benutzername gespeichert."
+                                    except psycopg.errors.UniqueViolation:
+                                        conn.rollback()
+                                        error = "Dieser Benutzername ist bereits vergeben."
+                        else:
+                            cur.execute(
+                                """
+                                UPDATE users
+                                SET gender = %s,
+                                    age = %s,
+                                    private_note = %s
+                                WHERE id = %s;
+                                """,
+                                (gender, age, private_note, user["id"]),
+                            )
+                            conn.commit()
+                            message = "Private Angaben gespeichert (nur für Admins sichtbar)."
+
+                    elif action == "change_password":
+                        current_pw = request.form.get("current_password") or ""
+                        new_pw = request.form.get("new_password") or ""
+
+                        if not check_password_hash(user["password_hash"], current_pw):
+                            error = "Das aktuelle Passwort stimmt nicht."
+                        elif len(new_pw) < 8:
+                            error = "Das neue Passwort muss mindestens 8 Zeichen lang sein."
+                        else:
+                            new_hash = generate_password_hash(new_pw)
+                            cur.execute(
+                                "UPDATE users SET password_hash = %s WHERE id = %s;",
+                                (new_hash, user["id"]),
+                            )
+                            conn.commit()
+                            message = "Passwort erfolgreich geändert."
+
+                cur.execute(
+                    """
+                    SELECT id, username, email, gender, age, private_note,
+                           is_admin, username_changed_at, created_at
+                    FROM users
+                    WHERE id = %s;
+                    """,
+                    (session["user_id"],),
+                )
+                user = cur.fetchone()
+
+                cur.execute(
+                    """
+                    SELECT slot_name, score, updated_at
+                    FROM user_saves
+                    WHERE user_id = %s
+                    ORDER BY updated_at DESC;
+                    """,
+                    (user["id"],),
+                )
+                saves = cur.fetchall()
     except Exception as e:
         print("PROFIL-FEHLER:", repr(e))
+        error = "Profil konnte nicht geladen oder gespeichert werden."
 
-    if not user:
-        session.clear()
-        return redirect(url_for("login"))
+    days_until_username_change = 0
+    if user and user.get("username_changed_at"):
+        last_change = user["username_changed_at"]
+        if last_change.tzinfo is None:
+            last_change = last_change.replace(tzinfo=timezone.utc)
+        remaining_td = timedelta(days=USERNAME_CHANGE_COOLDOWN_DAYS) - (
+            datetime.now(timezone.utc) - last_change
+        )
+        if remaining_td.total_seconds() > 0:
+            days_until_username_change = max(1, remaining_td.days)
 
     return render_template(
         "profil.html",
@@ -615,7 +784,71 @@ def profil():
         nav_items=NAV_ITEMS,
         channel_avatar=_get_channel_avatar_safe(),
         user=user,
+        saves=saves,
+        days_until_username_change=days_until_username_change,
+        message=message,
+        error=error,
     )
+
+
+@app.route("/profil/delete", methods=["POST"])
+@login_required
+def profil_delete():
+    user_id = session.get("user_id")
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM user_saves WHERE user_id = %s;", (user_id,))
+                cur.execute("DELETE FROM users WHERE id = %s;", (user_id,))
+            conn.commit()
+    except Exception as e:
+        print("DELETE-USER-FEHLER:", repr(e))
+        return redirect(url_for("profil"))
+
+    session.clear()
+    return redirect(url_for("index"))
+
+
+@app.route("/api/saves", methods=["GET", "POST"])
+@login_required
+def api_saves():
+    user_id = session["user_id"]
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                if request.method == "POST":
+                    payload = request.get_json(silent=True) or {}
+                    slot_name = (payload.get("slot_name") or "signale_quiz").strip()[:60]
+                    score = int(payload.get("score") or 0)
+                    cur.execute(
+                        """
+                        INSERT INTO user_saves (user_id, slot_name, score, updated_at)
+                        VALUES (%s, %s, %s, NOW())
+                        ON CONFLICT (user_id, slot_name)
+                        DO UPDATE SET score = GREATEST(user_saves.score, EXCLUDED.score),
+                                      updated_at = NOW()
+                        RETURNING slot_name, score, updated_at;
+                        """,
+                        (user_id, slot_name, score),
+                    )
+                    saved = cur.fetchone()
+                    conn.commit()
+                    return jsonify({"ok": True, "save": saved})
+
+                cur.execute(
+                    """
+                    SELECT slot_name, score, updated_at
+                    FROM user_saves
+                    WHERE user_id = %s
+                    ORDER BY updated_at DESC;
+                    """,
+                    (user_id,),
+                )
+                rows = cur.fetchall()
+                return jsonify({"ok": True, "saves": rows})
+    except Exception as e:
+        print("SAVES-FEHLER:", repr(e))
+        return jsonify({"ok": False, "error": "Spielstand konnte nicht verarbeitet werden."}), 500
 
 
 # ---------------------------------------------------------------------------
