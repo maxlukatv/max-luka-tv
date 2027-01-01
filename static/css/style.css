@@ -4,8 +4,7 @@
    Palette: warmes Off-White + Signalrot + gedecktes Stahlblau als Zweitfarbe.
    Type: Big Shoulders Display (Bahnhofsschild-Charakter) / Inter (Fließtext) /
          JetBrains Mono (nur gezielt für Abfahrtstafel-Zeilen & Kennzahlen)
-   Signatur-Element: der rot-weiße Warnstreifen (Bahnübergang/Absperrband) -
-   bleibt unverändert, das Element gefällt dem Kunden am besten.
+   Signatur-Element: der rot-weiße Warnstreifen (Bahnübergang/Absperrband)
 ------------------------------------------------------------------------- */
 
 :root {
@@ -25,6 +24,8 @@
   --steel-soft: rgba(71, 86, 106, 0.08);
 
   --header-bg: rgba(253, 250, 248, 0.92);
+  --rail-topbar-bg: #ff000a;
+  --hazard-color: #ff000a;
 
   --font-display: "Big Shoulders Display", sans-serif;
   --font-body: "Inter", sans-serif;
@@ -52,12 +53,16 @@
   --steel-soft: rgba(157, 177, 200, 0.14);
 
   --header-bg: rgba(21, 16, 15, 0.9);
+  --rail-topbar-bg: #88001b;
+  --hazard-color: #88001b;
 }
 
 /* Sanfter Farbübergang beim Umschalten zwischen Hell- und Dunkelmodus */
 body,
 .site-header,
 .rail-header,
+.rail-topbar,
+.hazard-stripe,
 .quicknav,
 .news-card,
 .video-card,
@@ -269,7 +274,7 @@ a {
   gap: 12px;
   padding: 8px 16px;
   min-height: 54px;
-  background: #d73f3f;
+  background: var(--rail-topbar-bg);
   color: #ffffff;
 }
 
@@ -534,14 +539,14 @@ a {
   font-weight: 700;
 }
 
-/* ---------------------------- Warnstreifen (Signatur-Element, unverändert) ---------------------------- */
+/* ---------------------------- Warnstreifen unter dem Zug ---------------------------- */
 
 .hazard-stripe {
   height: 8px;
   background: repeating-linear-gradient(
     45deg,
-    var(--accent) 0px,
-    var(--accent) 16px,
+    var(--hazard-color) 0px,
+    var(--hazard-color) 16px,
     #ffffff 16px,
     #ffffff 32px
   );
@@ -1232,12 +1237,12 @@ a {
 
 .link-icon[data-icon="discord"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.3 5.4A17.6 17.6 0 0 0 15.9 4l-.2.4a12.9 12.9 0 0 1 3.9 1.6 15.6 15.6 0 0 0-14.9 0 12.9 12.9 0 0 1 4-1.6L8.4 4a17.6 17.6 0 0 0-4.4 1.4C1.6 9 1 12.5 1.3 16a17.7 17.7 0 0 0 5.1 2.5l.7-1.1a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.6 12.6 0 0 0 10.9 0l.4.3a11.6 11.6 0 0 1-1.8.9l.7 1.1A17.6 17.6 0 0 0 21 16c.4-4-.5-7.5-2.7-10.6ZM8.7 13.9c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm6.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z'/%3E%3C/svg%3E");
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.3 5.4A17.6 17.6 0 0 0 15.9 4l-.2.4a12.9 12.9 0 0 1 3.9 1.6 15.6 15.6 0 0 0-14.9 0 12.9 12.9 0 0 1 4-1.6L8.4 4a17.6 17.6 0 0 0-4.4 1.4C1.6 9 1 12.5 1.3 16a17.7 17.7 0 0 0 5.1 2.5l.7-1.1a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.6 12.6 0 0 0 10.9 0l.4.3a11.6 11.6 0 0 1-1.8.9l.7 1.1A17.6 17.6 0 0 0 21 16c.4-4-.5-7.5-2.7-10.6ZM8.7 13.9c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm6.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.3 5.4A17.6 17.6 0 0 0 15.9 4l-.2.4a12.9 12.9 0 0 1 3.9 1.6 15.6 15.6 0 0 0-14.9 0 12.9 12.9 0 0 1 4-1.6L8.4 4a17.6 17.6 0 0 0-4.4 1.4C1.6 9 1 12.5 1.3 16a17.7 17.7 0 0 0 5.1 2.5l.7-1.1a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.6 12.6 0 0 0 10.9 0l.4.3a11.6 11.6 0 0 1-1.8.9l.7 1.1A17.6 17.6 0 0 0 21 16c.4-4-.5-7.5-2.7-10.6ZM8.7 13.9c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm6.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z'/%3E%3C/svg%E");
 }
 
 .link-icon[data-icon="twitter"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.5 2h6.8l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.1 3.9H5.3L17.7 20Z'/%3E%3C/svg%3E");
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.5 2h6.8l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.1 3.9H5.3L17.7 20Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.5 2h6.8l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.1 3.9H5.3L17.7 20Z'/%3E%3C/svg%E");
 }
 
 .link-body {
