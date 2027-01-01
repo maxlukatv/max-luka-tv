@@ -197,6 +197,7 @@
       const loco = document.getElementById("railLocoBtn");
       if (!wrap || !track || !loco) return;
 
+      const DRAG_THRESHOLD = 10;
       let dragging = false;
       let moved = false;
       let startX = 0;
@@ -226,13 +227,17 @@
         startX = e.clientX;
         startPos = currentPos;
         track.style.transition = "none";
-        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
       }
 
       function onPointerMove(e) {
         if (!dragging || e.pointerId !== activePointerId) return;
         const dx = e.clientX - startX;
-        if (Math.abs(dx) > 6) moved = true;
+
+        if (!moved && Math.abs(dx) > DRAG_THRESHOLD) {
+          moved = true;
+          try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!moved) return;
 
         const { minPos, maxPos } = getBounds();
         currentPos = Math.max(minPos, Math.min(maxPos, startPos + dx));
@@ -241,10 +246,17 @@
 
       function endDrag(e) {
         if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        const wasMoved = moved;
         dragging = false;
         activePointerId = null;
         track.style.transition = "";
         try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (wasMoved) {
+          requestAnimationFrame(() => {
+            moved = false;
+          });
+        }
       }
 
       wrap.addEventListener("pointerdown", onPointerDown);
