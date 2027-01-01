@@ -12,8 +12,9 @@
         <h2>1. Allgemeine Hinweise</h2>
         <p class="about-text">
           Der Schutz deiner persönlichen Daten ist mir wichtig. Diese Website wird rein privat betrieben.
-          Es werden keine Tracking-Tools, keine Analyse-Cookies und keine Werbenetzwerke eingesetzt.
-          Personenbezogene Daten werden nur im technisch notwendigen Umfang verarbeitet.
+          Es werden keine Werbenetzwerke und keine Tracking-Tools eingesetzt. Personenbezogene Daten
+          werden nur verarbeitet, soweit dies für die Bereitstellung der Website und der Account-Funktionen
+          erforderlich ist.
         </p>
 
         <h2 style="margin-top: 24px;">2. Verantwortlicher für die Datenverarbeitung</h2>
@@ -22,54 +23,48 @@
           E-Mail: <a href="mailto:schieneundweiche9@gmail.com" style="color: var(--accent-2); font-weight: 600;">schieneundweiche9@gmail.com</a>
         </p>
 
-        <h2 style="margin-top: 24px;">3. Hosting und Domain</h2>
+        <h2 style="margin-top: 24px;">3. Hosting, Domain und Datenbank</h2>
         <p class="about-text">
-          Diese Website wird auf der Plattform <strong>Render</strong> (Render Services, Inc.) gehostet.
-          Die Domain-Verwaltung erfolgt über <strong>IONOS</strong> (IONOS SE).
-          Beim Aufrufen der Website verarbeiten die jeweiligen Server automatisch technische Zugriffsdaten
-          (sogenannte Server-Logfiles), um die Auslieferung und Sicherheit der Website zu gewährleisten.
+          Diese Website wird auf <strong>Render</strong> (Render Services, Inc.) gehostet; die Domain-Verwaltung
+          erfolgt über <strong>IONOS</strong> (IONOS SE). Für Benutzerkonten und Spielstände wird eine
+          PostgreSQL-Datenbank über <strong>Supabase</strong> (Supabase, Inc.) genutzt. Beim Aufruf der Seiten
+          fallen technisch notwendige Server-Logfiles an (Browser/OS, Referrer, Uhrzeit, IP-Adresse).
         </p>
 
-        <h2 style="margin-top: 24px;">4. Server-Logfiles</h2>
-        <p class="about-text">Dazu gehören unter anderem:</p>
+        <h2 style="margin-top: 24px;">4. Benutzerkonten, Login und Spielstände</h2>
+        <p class="about-text">
+          Wenn du dich registrierst oder anmeldest, verarbeiten wir zur Kontoführung:
+        </p>
         <ul class="einsendung-list">
-          <li>Verwendeter Webbrowser und Betriebssystem</li>
-          <li>Referrer-URL (zuvor besuchte Seite)</li>
-          <li>Uhrzeit der Serveranfrage</li>
-          <li>IP-Adresse des zugreifenden Rechners</li>
+          <li><strong>Pflichtdaten:</strong> Benutzername, E-Mail-Adresse, gehashtes Passwort sowie Zeitpunkte (z. B. Erstellung und letzte Benutzernamen-Änderung wegen der 30-Tage-Sperre).</li>
+          <li><strong>Optionale Profilangaben:</strong> Geschlecht, Alter und eine eigene Notiz. Diese Angaben sind nicht öffentlich und nur für Admins einsehbar.</li>
+          <li><strong>Spielstände:</strong> Fortschritte und Punkte (z. B. aus „Signale lernen“), die deinem Account zugeordnet werden.</li>
         </ul>
         <p class="about-text">
-          Diese Daten dienen ausschließlich der technischen Funktion und Sicherheit der Website
-          und werden von mir nicht mit anderen Datenquellen zusammengeführt.
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Accounts) bzw. lit. f DSGVO
+          (Missbrauchsschutz und Sicherheit).
         </p>
 
-        <h2 style="margin-top: 24px;">5. Cookies und lokaler Speicher (LocalStorage)</h2>
+        <h2 style="margin-top: 24px;">5. Session-Cookies und LocalStorage</h2>
         <p class="about-text">
-          Diese Website setzt keine Tracking-Cookies ein. Lediglich deine Auswahl für den
-          Hell-/Dunkelmodus (<code>mltv-theme</code>) wird lokal im Browser gespeichert (<code>localStorage</code>),
-          damit die Darstellung beim nächsten Besuch erhalten bleibt. Diese Information verlässt deinen Browser nicht.
+          Für den Login wird ein technisch notwendiges Session-Cookie gesetzt (<code>HttpOnly</code>,
+          <code>SameSite=Lax</code>, unter HTTPS mit <code>Secure</code>). Deine Theme-Wahl
+          (<code>mltv-theme</code>) bleibt lokal im <code>localStorage</code> deines Browsers.
         </p>
 
-        <h2 style="margin-top: 24px;">6. Externe Schriftarten (Google Fonts)</h2>
+        <h2 style="margin-top: 24px;">6. Externe Dienste</h2>
         <p class="about-text">
-          Zur einheitlichen Darstellung nutzt diese Website aktuell Schriftarten von Google Fonts
-          (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>). Beim Laden der Seiten
-          stellt dein Browser eine Verbindung zu Google-Servern her, wodurch technisch bedingt deine IP-Adresse
-          an Google übermittelt werden kann.
+          Schriftarten werden über Google Fonts geladen (IP-Übermittlung an Google möglich). Kanal- und
+          Videodaten werden serverseitig über die YouTube Data API abgerufen. Bei Klicks auf YouTube,
+          Instagram, WhatsApp oder Google Formulare gelten die jeweiligen Anbieterbedingungen.
         </p>
 
-        <h2 style="margin-top: 24px;">7. YouTube, Instagram, WhatsApp &amp; Google Formulare</h2>
+        <h2 style="margin-top: 24px;">7. Speicherdauer und deine Rechte</h2>
         <p class="about-text">
-          Die Website ruft über die YouTube Data API öffentlich verfügbare Kanal- und Video-Informationen
-          (z. B. Titel, Thumbnails, Aufrufzahlen) serverseitig ab. Wenn du auf Links zu YouTube, Instagram,
-          der WhatsApp-Community oder dem Google-Formular für Video-Einsendungen klickst, verlässt du diese Website;
-          ab diesem Moment gelten die Datenschutzbestimmungen der jeweiligen Anbieter.
-        </p>
-
-        <h2 style="margin-top: 24px;">8. Kontakt per E-Mail</h2>
-        <p class="about-text">
-          Wenn du mich per E-Mail kontaktierst, werden deine übermittelten Daten ausschließlich zur Bearbeitung
-          der Anfrage verwendet und nicht an Dritte weitergegeben.
+          Account- und Spielstandsdaten bleiben bis zur Löschung gespeichert. Du kannst dein Konto samt
+          Spielständen direkt im Profil unter „Account löschen“ entfernen oder per E-Mail Auskunft,
+          Berichtigung, Einschränkung oder Löschung verlangen. Zudem steht dir ein Beschwerderecht bei
+          einer Datenschutz-Aufsichtsbehörde zu.
         </p>
 
         <p style="margin-top: 32px;">
