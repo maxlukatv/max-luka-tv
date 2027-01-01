@@ -13,9 +13,7 @@ app = Flask(__name__)
 
 @app.context_processor
 def inject_globals():
-    current_year = datetime.now().year
-    copyright_year = "2026" if current_year <= 2026 else f"2026–{current_year}"
-    return {"copyright_year": copyright_year}
+    return {"copyright_year": str(datetime.now().year)}
 
 
 # ---------------------------------------------------------------------------
