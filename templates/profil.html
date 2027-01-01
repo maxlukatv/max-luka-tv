@@ -1,18 +1,122 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profil – {{ channel.name }}</title>
-</head>
-<body>
-  <main style="max-width:480px;margin:4rem auto;padding:1.5rem;font-family:system-ui,sans-serif;">
-    <h1>Profil: {{ user.username }}</h1>
-    <p>E-Mail: {{ user.email }}</p>
-    <p><a href="{{ url_for('index') }}">Zur Startseite</a></p>
-    <form method="post" action="{{ url_for('logout') }}">
-      <button type="submit">Abmelden</button>
+{% extends "base.html" %}
+
+{% block title %}Profil — Max-Luka TV{% endblock %}
+
+{% block content %}
+<main class="account-wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+    <div>
+      <p class="eyebrow">Fahrgastkarte</p>
+      <h1 class="section-title" style="margin:0;">Profil: {{ user.username }}</h1>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn btn-ghost">Abmelden</a>
+  </div>
+
+  {% if message %}
+  <div class="auth-success">{{ message }}</div>
+  {% endif %}
+  {% if error %}
+  <div class="auth-error">{{ error }}</div>
+  {% endif %}
+
+  <div class="privacy-note">
+    <span class="privacy-badge">PRIVAT / NUR ADMINS</span>
+    <span>
+      Deine Profilfelder sind <strong>nicht öffentlich</strong>. Angaben wie Geschlecht, Alter oder Notizen können ausschließlich von Admins eingesehen werden.
+    </span>
+  </div>
+
+  <section class="account-card">
+    <h2>Benutzername &amp; private Angaben</h2>
+    <p class="einsendung-hint" style="margin:0 0 16px;">
+      Benutzername kann nur <strong>alle 30 Tage</strong> geändert werden.
+      {% if days_until_username_change and days_until_username_change > 0 %}
+        <strong>Nächste Änderung in {{ days_until_username_change }} Tag(en) möglich.</strong>
+      {% else %}
+        Änderung ist aktuell freigeschaltet.
+      {% endif %}
+    </p>
+
+    <form method="post" action="{{ url_for('profil') }}">
+      <input type="hidden" name="action" value="update_profile">
+      <div class="account-grid">
+        <div class="auth-field">
+          <label for="profUsername">Benutzername</label>
+          <input
+            id="profUsername"
+            class="auth-input"
+            type="text"
+            name="username"
+            value="{{ user.username }}"
+            {% if days_until_username_change and days_until_username_change > 0 %}readonly{% endif %}
+          >
+        </div>
+        <div class="auth-field">
+          <label for="profGender">Geschlecht (nur für Admins sichtbar)</label>
+          <select id="profGender" class="auth-select" name="gender">
+            <option value="" {% if not user.gender %}selected{% endif %}>Keine Angabe</option>
+            <option value="maennlich" {% if user.gender == 'maennlich' %}selected{% endif %}>Männlich</option>
+            <option value="weiblich" {% if user.gender == 'weiblich' %}selected{% endif %}>Weiblich</option>
+            <option value="divers" {% if user.gender == 'divers' %}selected{% endif %}>Divers</option>
+          </select>
+        </div>
+        <div class="auth-field">
+          <label for="profAge">Alter (nur für Admins sichtbar)</label>
+          <input id="profAge" class="auth-input" type="number" name="age" min="10" max="120" value="{{ user.age or '' }}">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="profBio">Eigene Angabe / Notiz an das Team (nicht öffentlich)</label>
+        <input id="profBio" class="auth-input" type="text" name="private_note" maxlength="200" value="{{ user.private_note or '' }}" placeholder="z. B. Lieblingssignal oder H0-Modul-Infos">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="border:0;cursor:pointer;">Profil speichern</button>
     </form>
-  </main>
-</body>
-</html>
+  </section>
+
+  <section class="account-card">
+    <h2>Passwort ändern</h2>
+    <p class="einsendung-hint" style="margin:0 0 16px;">Passwort kannst du <strong>jederzeit</strong> ändern.</p>
+    <form method="post" action="{{ url_for('profil') }}">
+      <input type="hidden" name="action" value="change_password">
+      <div class="account-grid">
+        <div class="auth-field">
+          <label for="oldPass">Aktuelles Passwort</label>
+          <input id="oldPass" class="auth-input" type="password" name="current_password" required>
+        </div>
+        <div class="auth-field">
+          <label for="newPass">Neues Passwort</label>
+          <input id="newPass" class="auth-input" type="password" name="new_password" required minlength="8">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-ghost" style="cursor:pointer;">Passwort aktualisieren</button>
+    </form>
+  </section>
+
+  <section class="account-card">
+    <h2>Meine Spielstände</h2>
+    {% if saves %}
+      <div class="news-list">
+        {% for s in saves %}
+        <div class="news-card" style="padding:14px 18px;">
+          <strong>{{ s.slot_name }}</strong> — Punkte: {{ s.score }} · Stand: {{ s.updated_at }}
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="einsendung-hint" style="margin:0;">Noch keine Spielstände gespeichert (z. B. aus „Signale lernen“).</p>
+    {% endif %}
+  </section>
+
+  <section class="account-card danger-card">
+    <h2>Account löschen</h2>
+    <p class="einsendung-hint" style="margin:0 0 14px;">
+      Endgültig: Löscht Konto, private Angaben und Spielstände in Supabase.
+    </p>
+    <form method="post" action="{{ url_for('profil_delete') }}" onsubmit="return confirm('Account wirklich endgültig löschen?');">
+      <button type="submit" class="btn btn-danger">Account endgültig löschen</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
